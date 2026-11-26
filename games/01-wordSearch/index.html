@@ -51,9 +51,9 @@
       </header>
 
       <div id="lead">
-        अस्मिन् अक्षरसमूहे अद्यतन-कथा-तः पदानि सन्ति । कति ?
-        <span style="font-weight: bold" id="nPresent"> ५ </span>
-        । करोतु अन्वेषणम् ।
+        There are
+        <span style="font-weight: bold" id="nPresent"></span>
+        words from today's story hidden in this letter grid. Find them!
         <br />
         <span id="lead2"></span>
       </div>
@@ -125,12 +125,12 @@
             <div>
               <button id="fwHint1" type="button" onclick="showHint1()" disabled>
                 <img src="./imgs/hint.png" alt="help" />
-                नामपदानि .. <span>(−10 points)</span>
+                Shloka<span>(−10 points)</span>
               </button>
 
               <button id="fwHint2" type="button" onclick="showHint2()" disabled>
                 <img src="./imgs/hint2.png" alt="help" />
-                .. कानि ??? <span>(−20 points)</span>
+                Highlight<span>(−20 points)</span>
               </button>
             </div>
 
@@ -151,16 +151,17 @@
               <li>Find the Sanskrit words from the Bhagavad Gita shloka</li>
               <li>Tap the first अक्षर (character) of each word.</li>
               <li>
-                Words can appear right, down, or diagonally down and right.
-                Found words are highlighted.
+                Words can appear horizontally, vertically, or diagonally in any
+                direction. Found words are highlighted.
               </li>
               <li>
                 Incorrect clicks cost 1 point. Correct clicks count towards the
                 Words Found counter.
               </li>
               <li>
-                The first hint shows the shloka words (-10 points).The second
-                bolds the target words (-20 points). Each hint is charged once.
+                Hint 1 shows the full shloka in order (−10 points). Hint 2 then
+                unlocks and bolds the hidden words (−20 points). Each hint costs
+                points once.
               </li>
               <li>
                 Choose a difficulty to play a new board, or select Retry to try
@@ -305,10 +306,10 @@
 
     <script type="module">
       import {
-        getShlokaTextFromUrl,
+        getShlokaVerseFromUrl,
         splitShlokaWords,
         splitWordIntoGraphemes,
-      } from "../shared/shloka-utils.js";
+      } from "../shared/shloka-utils.js?v=159f9147";
 
       import { initGameScore, submitGameScore } from "../shared/game-score.js";
       import { getDailySchedule } from "../../shlokasToday/daily-schedule.mjs";
@@ -344,7 +345,7 @@
       };
 
       initGameScore({
-        gameId: "01-wordSearch",
+        gameId: "fw",
         gameName: "Word Search",
         levelId: level.id,
         levelName: level.name,
@@ -388,13 +389,9 @@
       }
 
       // var selectId = new URLSearchParams(window.location.search).get("id");
-      var data = await getShlokaTextFromUrl(window.location.search);
+      const verse = await getShlokaVerseFromUrl(window.location.search);
+      const data = cleanShlokaText(verse?.txt ?? "");
 
-      // if (selectId){
-      //   const cleanURL = new URL(window.location.href);
-      //   cleanURL.searchParams.delete("id");
-      //   window.history.replaceState({}, "", cleanURL);
-      // }
       var wordList = splitShlokaWords(data)
         .map((word) => word.replace(/[।॥]/g, "").trim())
         .filter((word) => splitWordIntoGraphemes(word).length > 1);
@@ -437,6 +434,7 @@
             N_WORDS_TO_FIND = 5;
           }
         }
+        const candidateWords = wordList;
         wordList = wordList.filter(
           (word) =>
             splitWordIntoGraphemes(word).length <= Math.max(N_ROWS, N_COLS),
@@ -447,7 +445,27 @@
         N_WORDS_TO_FIND = Math.min(N_WORDS_TO_FIND, wordList.length);
 
         if (wordList.length === 0) {
-          liveScoreEl.textContent = "No Shloka fit in the board";
+          const next = document.getElementById("fwNext");
+          const fitsMedium =
+            N_COLS === 5 &&
+            candidateWords.some(
+              (word) => splitWordIntoGraphemes(word).length <= 7,
+            );
+
+          if (fitsMedium) {
+            const mediumUrl = new URL(window.location.href);
+            mediumUrl.searchParams.set("size", "7");
+            next.href = mediumUrl.href;
+            next.textContent = "Play Medium";
+            liveScoreEl.textContent = "This shloka’s words need a larger grid.";
+          } else {
+            next.href = "../../test.html";
+            next.textContent = "Back to games";
+            liveScoreEl.textContent =
+              "Word Search is unavailable for this shloka.";
+          }
+
+          next.hidden = false;
           return;
         }
         var MAX_MARKER_IDX = 6;
@@ -461,29 +479,27 @@
         var main = function () {
           drawGrid();
 
-          var nWordsPut = 0;
-          var attempts = 0;
-
-          do {
+          let validBoard = false;
+          for (let attempt = 0; attempt < 100 && !validBoard; attempt++) {
             $("#grid td").empty();
             placedWords.length = 0;
 
-            var words = getWordsToFind();
-            nWordsPut = putWords(words);
-            attempts++;
-          } while (nWordsPut < N_WORDS_TO_FIND && attempts < 100);
+            const wordsPlaced = putWords(getWordsToFind());
+            if (wordsPlaced < N_WORDS_TO_FIND) continue;
 
-          if (nWordsPut < N_WORDS_TO_FIND) {
-            liveScoreEl.textContent = "Unable to place all words. Try again";
+            fillRandom();
+            validBoard = hasUniqueTargetPaths();
+          }
+
+          if (!validBoard) {
+            $("#grid").empty();
+            liveScoreEl.textContent =
+              "Unable to generate a puzzle. Select Retry to try again.";
             return false;
           }
 
-          fillRandom();
           countAnswers();
           window.placedWords = placedWords;
-          // console.log("Placed Words: ", placedWords);
-          // console.log("Shloka Words: ", wordList);
-          // console.log("Selected Words: ", words);
           console.log("Word List: ", answers);
           hideHint();
           resizeGrid();
@@ -522,20 +538,18 @@
           $("#grid").append(table);
         };
 
+        const foundTargets = new Set();
         var foundStrings = {};
         var stringToCss = {};
         var nAnswersPresent = 0;
-        var nAnswersDiscovered = 0;
 
         var countAnswers = function () {
-          // var rowIdx = 0;
-          // var colIdx = 0;
           answers = [...placedWords];
           nAnswersPresent = answers.length;
           $("#totalWords").text(nAnswersPresent);
 
           $("#finishMessage").hide();
-          $("#nPresent").text(translit.numberToDevanagari(nAnswersPresent));
+          $("#nPresent").text(nAnswersPresent);
           $("#nFound").text(0);
           $("#answers").empty();
           var answerIdx = 0;
@@ -544,26 +558,6 @@
           }
         };
 
-        // for (rowIdx = 0; rowIdx < N_ROWS; rowIdx++) {
-        //   for (colIdx = 0; colIdx < N_COLS; colIdx++) {
-        //     var matches = processCell(
-        //       $("#tblCell_" + rowIdx + "_" + colIdx).get(0),
-        //       true,
-        //     );
-        //     answers = answers.concat(matches);
-        //     nAnswersPresent += matches.length;
-        //   }
-        // }
-
-        //   $("#finishMessage").hide();
-        //   $("#nPresent").text(String.fromCharCode(0x0966 + nAnswersPresent));
-        //   $("#nFound").text(0);
-        //   var answerIdx = 0;
-        //   for (answerIdx = 0; answerIdx < answers.length; answerIdx++) {
-        //     $("#answers").append("<li>" + answers[answerIdx] + "</li>");
-        //   }
-        // };
-
         var cellClick = async function (e) {
           if (!hasStarted || isGameFinished) return;
 
@@ -571,14 +565,12 @@
 
           var cell = $(e.target).closest("td").get(0);
           const foundNow = processCell(cell, false).length;
-          nAnswersDiscovered += foundNow;
           if (!foundNow) penalties += 1;
           renderScore();
 
-          // $("#nFound").text(String.fromCharCode(0x0966 + nAnswersDiscovered));
-          $("#nFound").text(nAnswersDiscovered);
+          $("#nFound").text(foundTargets.size);
 
-          if (nAnswersDiscovered == nAnswersPresent) {
+          if (foundTargets.size === nAnswersPresent) {
             isGameFinished = true;
             updateHints();
 
@@ -588,10 +580,7 @@
             const finalScore = currentScore(completedIn);
             liveScoreEl.textContent = "Final Score: " + finalScore + " / 100";
 
-            submitGameScore(finalScore);
-
             const next = document.getElementById("fwNext");
-
             if (level.next) {
               const url = new URL(location.href);
               url.searchParams.set("size", level.next);
@@ -609,7 +598,36 @@
             $("#finishMessage").show();
             $("#statusMessage").hide();
             $("#lead").hide();
+            const scoreSummary = liveScoreEl.textContent;
+            liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
+
+            try {
+              const result = await submitGameScore(finalScore, {
+                levelId: `${verse.ch}.${verse.vn}-${level.id}`,
+                levelName: `Shloka ${verse.ch}.${verse.vn} · ${level.name}`,
+              });
+              if (result.ok) {
+                liveScoreEl.textContent = `${scoreSummary} · Saved to leaderboard`;
+              } else if (result.reason === "not-signed-in") {
+                liveScoreEl.textContent = `${scoreSummary} · Sign in to save future scores`;
+              } else {
+                liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+              }
+            } catch (error) {
+              console.error("Word Search score submission failed:", error);
+              liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+            }
           }
+        };
+        var directions = {
+          L: [0, -1],
+          R: [0, 1],
+          D: [1, 0],
+          U: [-1, 0],
+          DIL: [1, -1],
+          DIR: [1, 1],
+          DIU: [-1, 1],
+          DID: [-1, -1],
         };
 
         var processCell = function (cell, doNotMark) {
@@ -620,99 +638,37 @@
           var cellRowIdx = parseInt(cell.id.split("_")[1]);
           var cellColIdx = parseInt(cell.id.split("_")[2]);
           var matches = [];
-          var rowIdx = 0;
-          var colIdx = 0;
-          var matchCandidate = "";
 
-          for (colIdx = cellColIdx; colIdx < N_COLS; colIdx++) {
-            matchCandidate =
-              matchCandidate +
-              $("#tblCell_" + cellRowIdx + "_" + colIdx).text();
+          for (var direction of Object.values(directions)) {
+            var matchCandidate = "";
+            var rowIdx = cellRowIdx;
+            var colIdx = cellColIdx;
 
-            if (isProperMatch(matchCandidate)) {
-              matches.push(matchCandidate);
-
-              if (doNotMark) {
-                continue;
-              }
-
-              markMatch(
-                cellRowIdx,
-                cellColIdx,
-                cellRowIdx,
-                colIdx,
-                matchCandidate,
-              );
-            }
-          }
-
-          matchCandidate = "";
-          rowIdx = 0;
-          colIdx = 0;
-
-          for (rowIdx = cellRowIdx; rowIdx < N_ROWS; rowIdx++) {
-            matchCandidate =
-              matchCandidate +
-              $("#tblCell_" + rowIdx + "_" + cellColIdx).text();
-
-            if (
-              convertToArrayOfAksharas(matchCandidate).length > 1 &&
-              isProperMatch(matchCandidate)
+            while (
+              rowIdx >= 0 &&
+              rowIdx < N_ROWS &&
+              colIdx >= 0 &&
+              colIdx < N_COLS
             ) {
-              matches.push(matchCandidate);
+              matchCandidate += $("#tblCell_" + rowIdx + "_" + colIdx).text();
 
-              if (doNotMark) {
-                continue;
+              if (isProperMatch(matchCandidate, doNotMark)) {
+                matches.push(matchCandidate);
+
+                if (!doNotMark) {
+                  markMatch(
+                    cellRowIdx,
+                    cellColIdx,
+                    rowIdx,
+                    colIdx,
+                    matchCandidate,
+                  );
+                }
               }
-
-              markMatch(
-                cellRowIdx,
-                cellColIdx,
-                rowIdx,
-                cellColIdx,
-                matchCandidate,
-              );
+              rowIdx += direction[0];
+              colIdx += direction[1];
             }
           }
-
-          matchCandidate = "";
-          rowIdx = 0;
-          colIdx = 0;
-
-          for (
-            var diagIdx = 0;
-            diagIdx + cellRowIdx < N_ROWS && diagIdx + cellColIdx < N_COLS;
-            diagIdx++
-          ) {
-            matchCandidate =
-              matchCandidate +
-              $(
-                "#tblCell_" +
-                  (diagIdx + cellRowIdx) +
-                  "_" +
-                  (diagIdx + cellColIdx),
-              ).text();
-
-            if (
-              convertToArrayOfAksharas(matchCandidate).length > 1 &&
-              isProperMatch(matchCandidate)
-            ) {
-              matches.push(matchCandidate);
-
-              if (doNotMark) {
-                continue;
-              }
-
-              markMatch(
-                cellRowIdx,
-                cellColIdx,
-                diagIdx + cellRowIdx,
-                diagIdx + cellColIdx,
-                matchCandidate,
-              );
-            }
-          }
-
           return matches;
         };
 
@@ -723,6 +679,7 @@
           endColIdx,
           word,
         ) {
+          foundTargets.add(word);
           if (!stringToCss[word]) {
             var nCssUsed = Object.keys(stringToCss).length;
 
@@ -735,37 +692,21 @@
 
           $("#tblCell_" + startRowIdx + "_" + startColIdx).addClass("found");
 
-          if (startRowIdx == endRowIdx) {
-            var colIdx;
+          var rowStep = Math.sign(endRowIdx - startRowIdx);
+          var colStep = Math.sign(endColIdx - startColIdx);
 
-            for (colIdx = startColIdx; colIdx <= endColIdx; colIdx++) {
-              var cellId = "tblCell_" + startRowIdx + "_" + colIdx;
+          var distance = Math.max(
+            Math.abs(endRowIdx - startRowIdx),
+            Math.abs(endColIdx - startColIdx),
+          );
 
-              markCell(cellId, word);
-            }
-
-            return;
-          }
-
-          if (startColIdx == endColIdx) {
-            var rowIdx;
-
-            for (rowIdx = startRowIdx; rowIdx <= endRowIdx; rowIdx++) {
-              var cellId = "tblCell_" + rowIdx + "_" + startColIdx;
-
-              markCell(cellId, word);
-            }
-
-            return;
-          }
-
-          var cellIdx = 0;
-          for (cellIdx = 0; cellIdx < endColIdx - startColIdx + 1; cellIdx++) {
+          for (var cellIdx = 0; cellIdx <= distance; cellIdx++) {
             var cellId =
               "tblCell_" +
-              (startRowIdx + cellIdx) +
+              (startRowIdx + cellIdx * rowStep) +
               "_" +
-              (startColIdx + cellIdx);
+              (startColIdx + cellIdx * colStep);
+
             markCell(cellId, word);
           }
         };
@@ -788,25 +729,23 @@
           );
         };
 
-        var isProperMatch = function (candidate) {
-          // var wordListIdx = 0;
+        function isProperMatch(candidate, doNotMark) {
+          return (
+            placedWords.includes(candidate) &&
+            (doNotMark || !foundTargets.has(candidate))
+          );
+        }
 
-          // for (wordListIdx = 0; wordListIdx < wordList.length; wordListIdx++) {
-          //   if (wordList[wordListIdx] === candidate) {
-          //     return true;
-          //   }
-          return placedWords.includes(candidate);
-        };
-
-        //   return false;
-        // };
-
-        var showDetails = function () {};
-        var showHint = function () {
-          $("#hintPopup").show();
-
-          return false;
-        };
+        function hasUniqueTargetPaths() {
+          const seen = new Set();
+          for (const cell of document.querySelectorAll("#grid td")) {
+            for (const word of processCell(cell, true)) {
+              if (seen.has(word)) return false;
+              seen.add(word);
+            }
+          }
+          return seen.size === placedWords.length;
+        }
 
         var hideHint = function () {
           $("#hintPopup").hide();
@@ -882,8 +821,8 @@
             attemptedSlots.push(slot);
             var slotRowIdx = parseInt(slot.split("_")[1]);
             var slotColIdx = parseInt(slot.split("_")[2]);
-            var directionsRemaining = ["H", "V", "D"];
 
+            var directionsRemaining = Object.keys(directions);
             nextDirection: while (directionsRemaining.length > 0) {
               var direction =
                 directionsRemaining[
@@ -901,28 +840,11 @@
 
               for (wordIdx = 0; wordIdx < word.length; wordIdx++) {
                 var charToPut = word[wordIdx];
-                var targetCell = undefined;
-
-                switch (direction) {
-                  case "H":
-                    targetCell =
-                      "#tblCell_" + slotRowIdx + "_" + (slotColIdx + wordIdx);
-                    break;
-
-                  case "V":
-                    targetCell =
-                      "#tblCell_" + (slotRowIdx + wordIdx) + "_" + slotColIdx;
-                    break;
-
-                  case "D":
-                    targetCell =
-                      "#tblCell_" +
-                      (slotRowIdx + wordIdx) +
-                      "_" +
-                      (slotColIdx + wordIdx);
-
-                  default:
-                }
+                var targetCell =
+                  "#tblCell_" +
+                  (slotRowIdx + directions[direction][0] * wordIdx) +
+                  "_" +
+                  (slotColIdx + directions[direction][1] * wordIdx);
 
                 if ($(targetCell).length == 0) {
                   continue nextDirection;
@@ -939,27 +861,11 @@
 
               for (wordIdx = 0; wordIdx < word.length; wordIdx++) {
                 var charToPut = word[wordIdx];
-                var targetCell = undefined;
-
-                switch (direction) {
-                  case "H":
-                    targetCell =
-                      "#tblCell_" + slotRowIdx + "_" + (slotColIdx + wordIdx);
-                    break;
-
-                  case "V":
-                    targetCell =
-                      "#tblCell_" + (slotRowIdx + wordIdx) + "_" + slotColIdx;
-                    break;
-
-                  case "D":
-                    targetCell =
-                      "#tblCell_" +
-                      (slotRowIdx + wordIdx) +
-                      "_" +
-                      (slotColIdx + wordIdx);
-                  default:
-                }
+                var targetCell =
+                  "#tblCell_" +
+                  (slotRowIdx + directions[direction][0] * wordIdx) +
+                  "_" +
+                  (slotColIdx + directions[direction][1] * wordIdx);
 
                 var ttChar = translit.transliterate(
                   String(charToPut),
