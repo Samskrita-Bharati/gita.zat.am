@@ -760,7 +760,7 @@ function findResultContainer(gameId) {
   const selector = {
     "018-as": "#successMessage",
     "059-fitb": "#result",
-    fw: "#finishMessage",
+    fw: "#bp26CelebrateOverlay .bp26CelebrateBox",
     "01-wordSearch": "#bp26CelebrateOverlay .bp26CelebrateBox",
     strands: ".modal-backdrop .result-card",
   }[gameId];
