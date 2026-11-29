@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./css/find.css" />
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
+    <link rel="stylesheet" href="../shared/game-components.css" />
     <link rel="stylesheet" href="./css/fw-ui.css" />
     <link rel="stylesheet" href="../shared/popup-built/sanskrit-strands.css?v=6"/> 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -40,14 +41,34 @@
       <header class="zatam-game-header">
         <h1 class="zatam-game-title">Word Search</h1>
       </header>
-
-      <div id="lead">
+      <!-- <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
         words from today's story hidden in this letter grid. Find them!
         <br />
         <span id="lead2"></span>
+      </div> -->
+
+      <div class="theme-banner">
+      <div class="theme-heading">
+        <h2 id="shlokaTitle"></h2>
       </div>
+
+      <div class="theme-meta">
+        <div id="level" class="strands-size-toggle">
+          <a href="index.html?size=5" onclick="sV(this)">5x5</a>
+          <a href="index.html?size=7" onclick="sV(this)">7x7</a>
+        </div>
+        
+        <b id="bannerWordCount">0 words</b>
+       <button 
+       type="button"
+       class="tutorial-help-btn"
+       id="fwInstructions"
+       aria-label="How to play"
+      >?</button>
+      </div>
+    </div>
 
       <div class="fw-layout">
         <section class="fw-panel fw-board" aria-label="Word search board">
@@ -76,7 +97,7 @@
 
 
           <div id="liveScore">Time: — · Score: —</div>
-          <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a>
+          <!-- <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a> -->
 
           <div id="finishMessage">।। शुभमस्तु ।।</div>
 
@@ -90,24 +111,24 @@
             <div class="leveltext">
             
               <!-- <strong>कठिनता</strong> -->
-               <strong>Difficulty: </strong>
+               <!-- <strong>Difficulty: </strong>
 
               <ul>
-                <li>
+                <li> -->
                   <!-- <a href="index.html?size=5" onclick="sV(this)"> सरलम् </a> -->
-                  <a href="index.html?size=5" onclick="sV(this)"> Easy </a> 
+                  <!-- <a href="index.html?size=5" onclick="sV(this)"> Easy </a> 
 
                 </li>
 
                 <li>
-                  <!-- <a href="index.html?size=7" onclick="sV(this)"> मध्यमम् </a> -->
-                  <a href="index.html?size=7" onclick="sV(this)"> Medium </a>
-                </li>
+                  <a href="index.html?size=7" onclick="sV(this)"> मध्यमम् </a> -->
+                  <!-- <a href="index.html?size=7" onclick="sV(this)"> Medium </a>
+                </li> -->
 
-                <li>
-                  <!-- <a href="index.html?size=10" onclick="sV(this)"> कठिनम् </a> -->
-                </li>
-              </ul>
+                <!-- <li>
+                  <a href="index.html?size=10" onclick="sV(this)"> कठिनम् </a> -->
+                <!-- </li>
+              </ul> -->
             </div>
           </div>
 
@@ -207,13 +228,9 @@
       function bp26BurstConfetti(count = 60) {
         for (let i = 0; i < count; i++) {
           const c = document.createElement("div");
-
           c.className = "bp26Confetti";
-
           c.style.left = Math.random() * 100 + "vw";
-
           c.style.width = 6 + Math.random() * 8 + "px";
-
           c.style.height = 6 + Math.random() * 8 + "px";
 
           c.style.background = `hsl(${Math.floor(
@@ -221,18 +238,14 @@
           )}, 90%, 60%)`;
 
           c.style.transform = `translateY(0) rotate(${Math.random() * 180}deg)`;
-
           c.style.animationDuration = 800 + Math.random() * 600 + "ms";
-
           document.body.appendChild(c);
-
           setTimeout(() => c.remove(), 1600);
         }
       }
 
       document.addEventListener("DOMContentLoaded", () => {
         const closeBtn = document.getElementById("bp26CelebrateClose");
-
         const overlay = document.getElementById("bp26CelebrateOverlay");
 
         const closeCompletion = () => {
@@ -353,6 +366,9 @@ window.closeScorePopup = closeScorePopup;
       // var selectId = new URLSearchParams(window.location.search).get("id");
       const verse = await getShlokaVerseFromUrl(window.location.search);
       const data = cleanShlokaText(verse?.txt ?? "");
+
+      document.getElementById("shlokaTitle").textContent = 
+      verse ? `Shloka ${verse.ch}.${verse.vn}` : "Shloka"
 
       var wordList = splitShlokaWords(data)
       .map(word => word.replace(/[।॥]/g, "").trim())
@@ -505,6 +521,7 @@ window.closeScorePopup = closeScorePopup;
         var countAnswers = function () {
           answers = [...placedWords];
           nAnswersPresent = answers.length;
+          $("#bannerWordCount").text(nAnswersPresent + " words");
           $("#totalWords").text(nAnswersPresent);
           
           $("#finishMessage").hide();

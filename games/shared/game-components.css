@@ -1,0 +1,195 @@
+/* =========================================================
+   SHARED GAME FOR WORD SEARCH
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&display=swap');
+
+/* ==================== THEME VARIABLES ==================== */
+
+.zatam-game-shell {
+  --ink: var(--navy-dark);
+  --ink-soft: var(--muted);
+  --line: var(--border);
+  --gold-soft: var(--cream-dark);
+  --gold: #f6b23b;
+  --terracotta: var(--accent-coral);
+  --body: Arial, Helvetica, sans-serif;
+  --display: Georgia, 'Times New Roman', serif;
+  --dev: 'Noto Sans Devanagari', 'Nirmala UI', sans-serif;
+  --shadow: var(--shadow-sm);
+  --green: #267653;
+  --green-soft: #dff1e4;
+}
+
+/* ==================== THEME BANNER ==================== */
+
+.zatam-game-shell .theme-banner {
+  width: 100%;
+  align-items: center;
+  max-width: 1160px;
+  box-sizing: border-box;
+  margin: 0px 0 10px;
+  padding: 7px 12px;
+  border: 1px solid rgb(234, 223, 206);
+  background: rgb(255,255,255);
+  border-radius: 16px;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 3px 12px;
+  color: rgb(9, 38, 74);
+  display: flex;
+  height: 56.66667px;
+  line-height: 24px;
+  align-items: center;
+  row-gap: 18px;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.zatam-game-shell .theme-heading h2 {
+  align-items: normal;
+  background: rgba(0, 0, 0, 0);
+  border: 0px none rgb(9, 38, 74);
+  border-radius: 0px;
+  box-shadow: none;
+  box-sizing: border-box;
+  color: rgb(9, 38, 74);
+  display: block;
+  font-family:var(--dev);
+  font-size: 19.52px;
+  font-weight: 700;
+  gap: normal;
+  /* height: 25.375px; */
+  justify-content: normal;
+  margin: 0px;
+  padding: 0px;
+  line-height: 1.3px;
+  /* width: 109.24px; */
+}
+
+.zatam-game-shell .theme-meta {
+  align-items: center;
+  background: rgba(0, 0, 0, 0);
+  border: 0px none rgb(9, 38, 74);
+  border-radius: 0px;
+  box-shadow: none;
+  box-sizing: border-box;
+  color: rgb(9, 38, 74);
+  display: flex;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  gap: 5px;
+  /* height: 41.3333px; */
+  justify-content: normal;
+  margin: 0px;
+  padding: 0px;
+  flex-wrap: nowrap;
+  /* width: 209.094px; */
+}
+
+/* ==================== GRID SIZE SELECTOR ==================== */
+
+.zatam-game-shell .strands-size-toggle {
+  align-items: normal;
+  background: rgb(185, 249, 252);
+  border: 1px solid rgb(185, 213, 228);
+  border-radius: 10px;
+  box-shadow: none;
+  box-sizing: border-box;
+  color: rgb(9, 38, 74);
+  display: flex;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  gap: 3px;
+  /* height: 41.3333px; */
+  justify-content: normal;
+  margin: 0px;
+  padding: 3px;
+  /* width: 106.333px; */
+}
+
+.zatam-game-shell .theme-heading {
+   width: auto;
+   height: auto;
+   line-height: normal;
+}
+
+/* ==================== INSTRUCTIONS BUTTON ==================== */
+
+.zatam-game-shell .tutorial-help-btn {
+  width: 34px;
+  height: 34px;
+  padding: 1px 6px;
+  margin: 0;
+  border: 1px solid #b8d6e5;
+  border-radius: 50%;
+  background: #eef8ff;
+  color: #267aa7;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 24px;
+  box-sizing: border-box;
+  box-shadow: none;
+  display: block;
+  cursor: pointer;
+}
+
+.zatam-game-shell .tutorial-help-btn:hover {
+  background: #dff2ff;
+}
+
+
+.zatam-game-shell .strands-size-toggle button,
+.zatam-game-shell .strands-size-toggle a {
+  min-width: 48px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #234c66;
+  font-family: var(--body);
+  font-weight: 700;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.zatam-game-shell .strands-size-toggle a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.zatam-game-shell .strands-size-toggle button[aria-pressed="true"],
+.zatam-game-shell .strands-size-toggle a[aria-current="true"] {
+  border-color: #8bb5ca;
+  background: #dceef7;
+}
+
+.zatam-game-shell .strands-size-toggle button:focus-visible,
+.zatam-game-shell .strands-size-toggle a:focus-visible {
+  outline: 2px solid #234c66;
+  outline-offset: 2px;
+}
+
+.zatam-game-shell .strands-size-toggle button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  .zatam-game-shell .strands-size-toggle button,
+  .zatam-game-shell .strands-size-toggle a {
+    min-height: 44px;
+  }
+}
+
+.zatam-game-shell .theme-meta b {
+  padding: 4px 7px;
+  border-radius: 999px;
+  font-size: .74rem;
+  background: var(--gold-soft);
+  color: #8d6415;
+}

@@ -1,20 +1,23 @@
 /* Only loaded by the Games Word Search page. */
 #fwGameShell.zatam-game-shell {
-  width: min(1120px, calc(100% - 24px));
+  width: min(928px, calc(100% - 24px));
   max-width: none;
   height: auto;
-  margin: 1.5rem auto;
+  margin: 0 auto;
   padding: 0;
   overflow: visible;
   color: var(--text); 
 }
 
+
+
 #fwGameShell .fw-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 290px);
+  grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr);
   align-items: start;
-  gap: 1.25rem;
+  gap: 12px;
 }
+
 
 #fwGameShell #footer {
   display: grid;
@@ -52,18 +55,35 @@
   font-size: 1.125rem;
 }
 
+#fwGameShell #level.strands-size-toggle {
+  width: auto;
+  height: auto;
+  padding: 3px;
+  margin: 0;
+  position: static;
+}
+
 #fwGameShell #gridParent { padding: 0; }
 
 #fwGameShell #grid {
   /* Existing script still sets inline dimensions; let the card size the board. */
-  width: min(100%, 580px) !important;
+  width: min(100%, 460px) !important;
   height: auto !important;
   aspect-ratio: 1;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+  margin: 0 auto;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
+#fwGameShell .fw-board {
+  padding: 10px 12px;
+  border-radius: 16px;
+  min-width: 0;
+  
+}
 #fwGameShell #grid table {
   table-layout: fixed;
   border-collapse: collapse;
@@ -89,7 +109,7 @@
 
 #fwGameShell #grid td .markers { pointer-events: none; }
 
-#fwGameShell #level,
+/* #fwGameShell #level, */
 #fwGameShell #hintLink,
 #fwGameShell #refreshLink {
   position: static;
@@ -99,12 +119,12 @@
   font-size: var(--font-size-body);
 }
 
-#fwGameShell .leveltext {
+/* #fwGameShell .leveltext {
   display: block;
   font-size: var(--font-size-body);
 }
 
-#fwGameShell #level ul,
+#fwGameShell #level ul, */
 #fwGameShell #hintLink > div:first-of-type {
   display: flex;
   flex-wrap: wrap;
@@ -262,8 +282,8 @@
   opacity: .55;
   cursor: not-allowed;
 }
-
+/* 
 #fwGameShell #level a[aria-current="true"] {
   background: var(--navy);
   color: var(--white);
-}
+} */
