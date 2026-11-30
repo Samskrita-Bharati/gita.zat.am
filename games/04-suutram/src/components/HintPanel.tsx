@@ -12,14 +12,12 @@ type Props = {
   onHint: () => void;
   onRevealShloka: () => void;
   language: Language;
-  onShowAnswer: () => void;
-  canShowAnswer: boolean;
 };
 
 export default function HintPanel({
  wordHintCost, shlokaHintCost, canHint, activeWordHint,
   canReadShloka, shlokaText, onHint, onRevealShloka, language,
-  onShowAnswer, canShowAnswer
+  
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const sa = language === 'sa';
@@ -43,9 +41,6 @@ export default function HintPanel({
       }}>
         {sa ? '२. पूर्णश्लोकः' : '2. Read the full shloka'}
         <span>{shlokaText !== null ? (sa ? 'प्रकाशितः' : 'Unlocked') : `−${shlokaHintCost}`}</span>
-      </button>
-      <button type="button" className="answer-btn" onClick={onShowAnswer} disabled={!canShowAnswer}>
-        {sa ? 'उत्तराणि दर्शयतु' : 'Show all answers (ends run)'}
       </button>
       <dialog ref={dialog} className="strands-shloka-dialog" aria-labelledby="strands-shloka-title">
         <h2 id="strands-shloka-title">{sa ? 'पूर्णश्लोकः' : 'Full shloka'}</h2>

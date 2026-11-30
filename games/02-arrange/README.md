@@ -1,4 +1,4 @@
-# Arrange सुभाषितम्
+# Arrange Shloka
 
 A Sanskrit word-order game using the two Bhagavad Gita shlokas scheduled for
 the current local date. Place the numbered cards onto the matching parts to
