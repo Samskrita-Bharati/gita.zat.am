@@ -29,7 +29,6 @@ import ResultsModal from './components/ResultsModal';
 
 import TutorialOverlay from './components/TutorialOverlay';
 
-import ShowAnswerModal from './components/ShowAnswerModal';
 
 import { generateBoard } from './utils/generateBoard';
 import { seedFromId } from './utils/seededRandom';
@@ -95,6 +94,7 @@ export default function App() {
   const [shlokaRevealed, setShlokaRevealed] = useState(false);
 
   const [started,setStarted] = useState(false);
+  const [timerStarted, setTimerStarted] = useState(false);
 
   const [elapsedSeconds,setElapsedSeconds] = useState(0);
 
@@ -117,7 +117,6 @@ export default function App() {
 
   const [boardFeedback,setBoardFeedback] = useState<''|'correct'|'wrong'>('');
 
-  const [showAnswerConfirm,setShowAnswerConfirm] = useState(false);
 
   const [answerMode,setAnswerMode] = useState(false);
 
@@ -202,6 +201,8 @@ const foundRequiredCount = useMemo(
 
     setElapsedSeconds(0);
 
+    setTimerStarted(false);
+
     setMessage(readyMessage());
 
     setDone(false);
@@ -213,7 +214,6 @@ const foundRequiredCount = useMemo(
 
     setBoardFeedback('');
 
-    setShowAnswerConfirm(false);
 
     setAnswerMode(false);
 
@@ -254,12 +254,13 @@ const foundRequiredCount = useMemo(
 
     if (!started || done || answerMode || tutorialOpen || !sourceTheme) return;
     scoreRun.current ??= prepareStrandsScoreRun(sourceTheme);
+    if (!timerStarted) return;
 
     const timer = window.setInterval(() => setElapsedSeconds((seconds) => seconds + 1), 1000);
 
     return () => window.clearInterval(timer);
 
-  }, [started,done,answerMode,tutorialOpen,sourceTheme,boardVersion]);
+  }, [started, done, answerMode, tutorialOpen, sourceTheme, boardVersion, timerStarted]);
 
 const hasInProgressRun = Boolean(
 
@@ -559,49 +560,6 @@ const hasInProgressRun = Boolean(
       : `Full shloka unlocked. Final score −${SHLOKA_HINT_COST}.`);
   }
 
-  function requestShowAnswer() {
-
-    if (done || answerMode) return;
-
-    setShowAnswerConfirm(true);
-
-  }
-
-  function confirmShowAnswer() {
-
-    if (!theme) return;
-
-    setShowAnswerConfirm(false);
-
-    setSelection([]);
-
-    setRevealed(new Set(theme.targets.map((target) => target.id)));
-
-    setWordPoints(0);
-
-    setHintsUsed(0);
-    setShlokaRevealed(false);
-
-    setHintCellCount(0);
-
-    setStarted(false);
-
-    setElapsedSeconds(0);
-
-    setBreakdown(null);
-
-    setLeaderboard('');
-
-    setAnswerMode(true);
-
-    setMessage(language === 'sa'
-
-      ? 'उत्तरपन्थाः दर्शिताः। अस्य प्रयासस्य प्रगतिः न रक्षिता।'
-
-      : 'Answer mode: this run has been cleared and will not count as a completion.');
-
-  }
-
   if (loadError) return <main className="load-state"><h1>सूत्रम् suutram </h1><p>{loadError}</p></main>;
 
   if (!theme || !sourceTheme) return <main className="load-state"><h1>सूत्रम् suutram </h1><p>Loading puzzle data…</p></main>;
@@ -722,7 +680,10 @@ const hasInProgressRun = Boolean(
 
               disabled={!started || done || answerMode || tutorialOpen}
 
-              onChange={setSelection}
+              onChange={(path) => {
+                setSelection(path);
+                if (path.length > 0) setTimerStarted(true);
+              }}
 
               onSubmit={submit}
 
@@ -774,9 +735,7 @@ const hasInProgressRun = Boolean(
               onHint={useHint}
               onRevealShloka={revealShloka}
               language={language}
-              onShowAnswer={requestShowAnswer}
-              canShowAnswer={!done && !answerMode && !tutorialOpen}
-            />
+             />
             <WordPanel theme={theme} found={found} revealed={revealed} language={language} showAnswers={answerMode} />
           </aside>
 
@@ -798,25 +757,15 @@ const hasInProgressRun = Boolean(
         submittingScore={submittingScore}
 
         onReplay={restartCurrentTheme}
-        onViewLeaderboard={() => window.location.assign("../../leaderboard/index.html")}        onBack={() => window.location.assign(new URL('../../', window.location.href))}
+        onViewLeaderboard={() => window.location.assign("../../leaderboard/index.html")}
+        onBack={() => window.location.assign(new URL('../../', window.location.href))}
 
         language={language}
 
       />
 
-      <TutorialOverlay open={tutorialOpen && !answerMode && !showAnswerConfirm} language={language} onClose={closeTutorial} />
+      <TutorialOverlay open={tutorialOpen && !answerMode} language={language} onClose={closeTutorial} />
 
-      <ShowAnswerModal
-
-        open={showAnswerConfirm}
-
-        language={language}
-
-        onCancel={() => setShowAnswerConfirm(false)}
-
-        onConfirm={confirmShowAnswer}
-
-      />
 
     </div>
 
