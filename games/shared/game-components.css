@@ -1,11 +1,11 @@
 /* =========================================================
-   SHARED GAME FOR WORD SEARCH
-   ========================================================= */
+   SHARED GAME COMPONENT 
+========================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&display=swap');
 
 /* ==================== THEME VARIABLES ==================== */
-body.gita-wordsearch-page .search-page-header h1{
+ body.gita-wordsearch-page .search-page-header h1{
     margin: 0;
   color: var(--navy-dark);
   font: 700 clamp(1.65rem, 3.6vw, 2.35rem)/1.12 Georgia, 'Times New Roman', serif;
@@ -124,6 +124,65 @@ body.gita-wordsearch-page .search-page-header h1{
   min-width: 0;
   padding: 10px 12px;
 }
+
+#fwGameShell .tutorial-card {
+  width: min(500px,100%);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #eadbc4;
+  box-shadow: 0 30px 90px rgba(16,42,59,.3);
+  padding: 28px;
+  text-align: center;
+  position: relative;
+  height: 525.417px;
+
+}
+
+#fwGameShell .tutorial-card > small {
+  color: #2d82ad;
+  font-size: .66rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+
+#fwGameShell .tutorial-card h2 {
+  margin: 4px 0 18px;
+  font-family: var(--display);
+  font-size: 2rem;
+}
+
+#fwGameShell .tutorial-steps > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f7fafb;
+  border: 1px solid #e1e8eb;
+}
+
+#fwGameShell .tutorial-card::backdrop {
+  background: rgba(21, 52, 74, 0.62);
+  backdrop-filter: blur(6px);
+}
+#fwGameShell .tutorial-steps b {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2f9fda;
+  color: white;
+}
+
+#fwGameShell .tutorial-steps p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
 
 /* ==================== RIGHT SIDEBAR ==================== */
 
@@ -278,6 +337,252 @@ body.gita-wordsearch-page .search-page-header h1{
 .zatam-game-shell .strands-size-toggle button:disabled {
   opacity: .55;
   cursor: default;
+} 
+
+.zatam-game-shell .strands-score-panel {
+ background: #ffffff;
+  color: #09264a;
+  border: 1px solid #eadfce;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+  display: block;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  padding: 12px;
+  margin: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.zatam-game-shell .strands-score-panel h2 {
+  color: #09264a;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: normal;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.zatam-game-shell .strands-score-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.zatam-game-shell .strands-score-list > div {
+  background: #fffaf2;
+  color: #09264a;
+  border: 1px solid #eadfce;
+  border-radius: 9px;
+  box-shadow: none;
+  padding: 6px 8px;
+  margin: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.zatam-game-shell .strands-score-list dt {
+  color: #687789;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0;
+  margin: 0 0 5px;
+}
+
+.zatam-game-shell .strands-score-list dd {
+  color: #09264a;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 0;
+  margin: 0;
+}
+
+.zatam-game-shell .word-panel {
+  background: #ffffff;
+  color: #09264a;
+  border: 1px solid #eadfce;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ==================== DISCOVERIES HEADER ==================== */
+
+.zatam-game-shell .word-panel .panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 0 6px;
+  margin: 0;
+  border-bottom: 1px solid #eadfce;
+}
+
+.zatam-game-shell .panel-title small {
+  display: block;
+  color: #92785f;
+  font-size: .59rem;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: .1em;
+  padding: 0;
+  margin: 0;
+}
+
+.zatam-game-shell .panel-title strong {
+  display: block;
+  color: #09264a;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0;
+  margin: 0;
+}
+
+.zatam-game-shell .level-word-count {
+  display: block;
+  background: #edf7ff;
+  color: #2878a4;
+  border: none;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 6px 9px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* ==================== WORD LIST ==================== */
+
+.zatam-game-shell .word-slot-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0 3px 0 0;
+  min-width: 0;
+}
+
+.zatam-game-shell .word-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  background: #fbfdff;
+  border: 1px solid #dce5e9;
+  border-radius: 15px;
+  min-height: 39px;
+  padding: 5px 8px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* ==================== HIDDEN WORDS ==================== */
+
+.zatam-game-shell .blank-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 5px;
+  min-height: 26px;
+}
+
+.zatam-game-shell .blank-piece {
+  display: block;
+  width: 20px;
+  height: 15px;
+  border-bottom: 3px solid #81909a;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.zatam-game-shell .slot-label {
+  display: block;
+  color: #71808b;
+  font-size: .67rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: right;
+  padding: 0;
+  margin: 0;
+}
+
+/* ==================== DISCOVERIES HELP ==================== */
+
+.zatam-game-shell .discovery-help {
+  color: #687789;
+  font-size: .72rem;
+  font-weight: 400;
+  line-height: 1.35;
+  padding: 0;
+  margin: 9px 2px 0;
+}
+
+.zatam-game-shell .word-slot.found {
+  background: #f4fbf5;
+  border: 1px solid #c9dfcf;
+    display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 9px;
+}
+
+.zatam-game-shell .found-word-copy {
+  display: block;
+  color: #09264a;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.zatam-game-shell .found-word-copy strong {
+  display: block;
+  color: #09264a;
+  font-family: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: normal;
+  padding: 0;
+  margin: 0;
+}
+
+.zatam-game-shell .word-check {
+  background: #267653;
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  width: 26px;
+  height: 26px;
+  position: static;
+  display: grid;
+  place-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 18px;
+  padding: 0;
+  margin: 0;
+/* 
+  grid-column: 2;
+justify-self: end;
+align-self: center; */
 }
 
 @media (max-width: 700px) {
@@ -285,4 +590,4 @@ body.gita-wordsearch-page .search-page-header h1{
   .zatam-game-shell .strands-size-toggle a {
     min-height: 44px;
   }
-}
+}  

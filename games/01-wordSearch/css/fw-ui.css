@@ -171,30 +171,6 @@
   background: #dff2ff;
 }
 
-#fwGameShell .tutorial-card {
-  width: min(500px,100%);
-  border-radius: 28px;
-  background: #fffdf8;
-  border: 1px solid #eadbc4;
-  box-shadow: 0 30px 90px rgba(16,42,59,.3);
-  padding: 28px;
-  text-align: center;
-  position: relative;
-}
-
- #fwGameShell .tutorial-card > small {
-  color: #2d82ad;
-  font-size: .66rem;
-  font-weight: 900;
-  letter-spacing: .14em;
-}
-
-#fwGameShell .tutorial-card h2 {
-  margin: 4px 0 18px;
-  font-family: var(--display);
-  font-size: 2rem;
-}
-
 /* #root .tutorial-badge {
   position: absolute;
   top: 18px;
@@ -242,12 +218,14 @@
   line-height: 1.35;
 }
 
-/* #root .tutorial-demo {
+#fwGameShell .tutorial-demo {
   margin: 18px auto 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0;
+  position: relative;
+  width: fit-content;
 }
 
 #fwGameShell .tutorial-demo span {
@@ -261,19 +239,34 @@
   font: 700 1rem var(--dev);
   position: relative;
   z-index: 2;
-} */
+}
 
-/* #root .tutorial-demo i {
+ #fwGameShell .tutorial-demo > i {
   width: 34px;
   height: 7px;
   background: #319dd4;
   display: block;
 }
 
-#root .tutorial-demo i.diag {
+
+#fwGameShell .tutorial-demo i.diag {
   transform: rotate(-30deg);
   transform-origin: center;
-} */
+}
+
+#fwGameShell .tutorial-search{
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  z-index: 3;
+  color: var(--navy);
+}
+
+#fwGameShell .tutorial-search svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.5;
+}
 
 #fwGameShell .tutorial-note {
   margin: 8px 0 18px;
@@ -392,6 +385,7 @@
   cursor: pointer;
 }
 
+
 #fwGameShell #fwStart {
   background: var(--navy);
   color: var(--white);
@@ -456,6 +450,10 @@
 #fwGameShell #hintLink button:disabled {
   opacity: .55;
   cursor: not-allowed;
+}
+
+#fwGameShell #gridParent {
+  padding-top: 4px;
 }
 /* 
 #fwGameShell #level a[aria-current="true"] {

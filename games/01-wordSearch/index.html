@@ -95,9 +95,9 @@
             </div>
           </section>
             <!-- Time: — · Score: —</div> -->
-          <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a>
+          <!-- <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a> -->
 
-          <div id="finishMessage">।। शुभमस्तु ।।</div>
+          <!-- <div id="finishMessage">।। शुभमस्तु ।।</div> -->
 
           <div id="gridParent">
             <div id="grid"></div>
@@ -105,6 +105,33 @@
         </section>
 
         <aside id="footer" aria-label="Word search controls">
+        <section class="strands-score-panel" aria-label="Your progress">
+        <h2>Your progress</h2>
+
+        <dl class="strands-score-list">
+    <div>
+      <dt>This run</dt>
+      <dd id="runPoints">100</dd>
+    </div>
+
+    <div>
+      <dt>Best for shloka</dt>
+      <dd id="bestScore">0</dd>
+    </div>
+
+    <div>
+      <dt>Best total</dt>
+      <dd id="totalPoints">0</dd>
+    </div>
+
+    <div>
+      <dt>Words found</dt>
+      <dd id="progressWordsFound">0 / 5</dd>
+    </div>
+  </dl>
+</section>
+
+
           <!-- <div id="level" class="fw-panel"> -->
             <!-- <div class="leveltext"></div> -->
           <!-- </div> -->
@@ -129,13 +156,43 @@
             </div>
           </div>
 
+          <section class="word-panel">
+  <div class="panel-title">
+    <div>
+      <small>DISCOVERIES</small>
+      <strong id="discoveryStatus">0 found • 0 left</strong>
+    </div>
+
+    <span class="level-word-count" id="discoveryWordCount">
+      0 words
+    </span>
+  </div>
+
+  <div class="word-slot-list" id="discoveryList"></div>
+
+  <p class="discovery-help">
+    The blanks show how many grid pieces belong to each answer.
+    Found words are revealed here.
+  </p>
+</section>
+
           <dialog id="help-dialog" class="tutorial-card" aria-label="help-title">
            <small>QUICK TUTORIAL</small>
             <h2 id="help-title">How to play</h2>
             <div class="tutorial-steps">
-              <div><b>1</b></div>
-              <div><b>2</b></div>
-              <div><b>3</b></div>
+              <div><b>1</b><p>Search the grid for the hidden words from the shloka</p></div>
+              <div><b>2</b><p>Click the first letter of a hidden word. Words can run in any direction</p></div>
+              <div><b>3</b><p>Find all the hidden words to complete the game.</p></div>
+            </div>
+            <div class="tutorial-demo">
+             <span>अ</span>
+             <i></i>
+             <span>य</span>
+             <i></i>
+             <span>न</span>
+             <div class="tutorial-search">
+              <i data-lucide="search"></i>
+             </div>
             </div>
             <p class="tutorial-note">Incorrect clicks cost points. Need Help? Use Hint 1 to reveal the full shloka (-10 points) 
               or unlock Hint 2 to highlight the hidden words in bold </p>
@@ -456,6 +513,7 @@ window.closeScorePopup = closeScorePopup;
           }
 
           countAnswers();
+          renderDiscoveries();
           window.placedWords = placedWords;
           console.log("Word List: ", answers);
           hideHint();
@@ -501,13 +559,73 @@ window.closeScorePopup = closeScorePopup;
         var stringToCss = {};
         var nAnswersPresent = 0;
 
+        function renderDiscoveries(){
+          const list = document.getElementById("discoveryList");
+
+          list.replaceChildren();
+
+          const total = placedWords.length;
+          const found = foundTargets.size;
+
+          document.getElementById("discoveryStatus").textContent = 
+          `${found} found • ${total - found} left `;
+
+          document.getElementById("discoveryWordCount").textContent = 
+          `${total} words`;
+
+        const orderWords= [ 
+          ...foundTargets,
+          ...placedWords.filter(word => !foundTargets.has(word))
+        ];
+
+        orderWords.forEach(word => {
+          const slot = document.createElement("div");
+          slot.className = "word-slot gita-word-slot";
+
+    if (foundTargets.has(word)) {
+        slot.classList.add("found");
+
+      const wordCopy = document.createElement("div");
+      wordCopy.className = "found-word-copy";
+       const text = document.createElement("strong");
+       text.textContent = word;
+
+       wordCopy.appendChild(text);
+
+         const check = document.createElement("span");
+        check.className = "word-check";
+        check.textContent = "✓";
+
+  slot.append(wordCopy, check);
+    } else {
+      const blank = document.createElement("div");
+      blank.className = "blank-word";
+      blank.setAttribute("aria-label", "Hidden word");
+
+      splitWordIntoGraphemes(word).forEach(() => {
+        const piece = document.createElement("span");
+        piece.className = "blank-piece";
+        blank.appendChild(piece);
+      });
+
+      const label = document.createElement("small");
+      label.className = "slot-label";
+      label.textContent = "Hidden word";
+
+      slot.append(blank, label);
+    }
+
+    list.appendChild(slot);
+          })
+        }
+
         var countAnswers = function () {
           answers = [...placedWords];
           nAnswersPresent = answers.length;
           $("#bannerWordCount").text(nAnswersPresent + " words");
           $("#totalWords").text(nAnswersPresent);
           
-          $("#finishMessage").hide();
+          // $("#finishMessage").hide();
           $("#nPresent").text(nAnswersPresent);
           $("#nFound").text(0);
           $("#answers").empty();
@@ -529,6 +647,7 @@ window.closeScorePopup = closeScorePopup;
           renderScore();
 
           $("#nFound").text(foundTargets.size);
+          renderDiscoveries();
 
           if (foundTargets.size === nAnswersPresent) {
             isGameFinished = true;
@@ -554,14 +673,14 @@ window.closeScorePopup = closeScorePopup;
             liveScoreEl.textContent = "Final Score: " + finalScore + " / 100";
             
             const next = document.getElementById("fwNext");
-            if (level.next) {
+            if (level.next && next) {
               const url = new URL(location.href);
               url.searchParams.set("size", level.next);
               url.hash = "";
               next.href = url.href;
               next.hidden = false;
             } 
-            $("#finishMessage").show();
+            // $("#finishMessage").show();
             $("#statusMessage").hide();
             $("#lead").hide();
             const scoreSummary = liveScoreEl.textContent;
