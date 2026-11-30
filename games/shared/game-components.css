@@ -69,7 +69,7 @@
   color: var(--navy-dark); 
   font: 700 1.22rem/1.3 var(--dev); 
   margin: 0;
-}
+} 
 
 .zatam-game-shell .theme-meta {
   display: flex; 
