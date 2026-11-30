@@ -54,7 +54,7 @@
 .zatam-game-shell .theme-banner {
    display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: center; 
   flex-wrap: wrap;
   background: white;
   border: 1px solid var(--line);

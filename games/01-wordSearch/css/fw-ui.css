@@ -1,7 +1,7 @@
 /* Only loaded by the Games Word Search page. */
 #fwGameShell.zatam-game-shell {
   width: min(928px, calc(100% - 24px));
-  max-width: none;
+  max-width: none; 
   height: auto;
   margin: 0 auto;
   padding: 0;

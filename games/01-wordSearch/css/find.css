@@ -716,7 +716,7 @@ input:checked + .slider:before {
   right: 135px;
   white-space: nowrap;
 }
-
+ 
 #fwRetry svg {
   width: 18px;
   height: 18px;
