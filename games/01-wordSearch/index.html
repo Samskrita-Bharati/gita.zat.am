@@ -26,8 +26,7 @@
     <script src="../shared/transliteration.js"></script>
   </head>
 
-  <body class="fw-page" data-page="games">
-    <div id="navbar-mount"></div>
+<body class="fw-page zatam-themed-game gita-wordsearch-page" data-page="games">    <div id="navbar-mount"></div>
     <script type="module" src="../../navbar/navbar-loader.js"></script>
 
     <script type="module" src="../../navbar/bilingual-toggle.js"></script>
@@ -36,11 +35,10 @@
          GAME CONTENT
          Navbar stays OUTSIDE this wrapper.
     ================================================== -->
-
-    <main id="fwGameShell" class="zatam-game-shell">
-      <header class="zatam-game-header">
-        <h1 class="zatam-game-title">Word Search</h1>
+      <header class="search-page-header">
+        <h1>Word Search</h1>
       </header>
+      <main id="fwGameShell" class="zatam-game-shell">
       <!-- <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
@@ -48,7 +46,6 @@
         <br />
         <span id="lead2"></span>
       </div> -->
-
       <div class="theme-banner">
       <div class="theme-heading">
         <h2 id="shlokaTitle"></h2>
@@ -61,12 +58,8 @@
         </div>
         
         <b id="bannerWordCount">0 words</b>
-       <button 
-       type="button"
-       class="tutorial-help-btn"
-       id="fwInstructions"
-       aria-label="How to play"
-      >?</button>
+       <button type="button" class="tutorial-help-btn" id="fwInstructions"
+       aria-label="How to play">?</button>
       </div>
     </div>
 
@@ -78,26 +71,31 @@
 
           <div class="fw-actions">
             <!-- <button id="fwRetry" type="button" lang="sa" aria-label="पुनः — Try again"  -->
-            <button id="fwRetry" type="button" lang="en" aria-label="Retry"
-            onclick="window.location.reload()">
+            <!-- <button id="fwRetry" type="button" lang="en" aria-label="Retry"
+            onclick="window.location.reload()"> -->
 
-            <i data-lucide="rotate-ccw" aria-hidden="true"></i> 
+            <!-- <i data-lucide="rotate-ccw" aria-hidden="true"></i> 
               Retry
-              </button>
+              </button> -->
             <!-- <button id="fwStart" type="button" disabled>Start</button> -->
-          <div id="wordsFoundContainer">
-              <strong>Words Found</strong> = 
-              <strong><span id="nFound">0</span></strong>
-              <strong><span id="lineslash">/</span></strong>
-              <strong><span id="totalWords">0</span>
-              </strong>
+          <div id="foundMessage">
+            <strong>Search for the hidden shloka words</strong>
+                     </div>
+            <div id="wordsFoundContainer">
+              <span id="nFound">0</span>/<span id="totalWords">0</span>
+              found
               </div>
               <!-- <br /> -->
-          </div>
-
-
-          <div id="liveScore">Time: — · Score: —</div>
-          <!-- <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a> -->
+        </div>
+          <div class="level-progress"></div>
+          <section id="liveScore" class="timer-card count-up">
+            <div class="timer-copy">
+              <small>ELAPSED TIME</small>
+              <strong id="elapsedTime">00:00</strong>
+            </div>
+          </section>
+            <!-- Time: — · Score: —</div> -->
+          <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a>
 
           <div id="finishMessage">।। शुभमस्तु ।।</div>
 
@@ -107,31 +105,9 @@
         </section>
 
         <aside id="footer" aria-label="Word search controls">
-          <div id="level" class="fw-panel">
-            <div class="leveltext">
-            
-              <!-- <strong>कठिनता</strong> -->
-               <!-- <strong>Difficulty: </strong>
-
-              <ul>
-                <li> -->
-                  <!-- <a href="index.html?size=5" onclick="sV(this)"> सरलम् </a> -->
-                  <!-- <a href="index.html?size=5" onclick="sV(this)"> Easy </a> 
-
-                </li>
-
-                <li>
-                  <a href="index.html?size=7" onclick="sV(this)"> मध्यमम् </a> -->
-                  <!-- <a href="index.html?size=7" onclick="sV(this)"> Medium </a>
-                </li> -->
-
-                <!-- <li>
-                  <a href="index.html?size=10" onclick="sV(this)"> कठिनम् </a> -->
-                <!-- </li>
-              </ul> -->
-            </div>
-          </div>
-
+          <!-- <div id="level" class="fw-panel"> -->
+            <!-- <div class="leveltext"></div> -->
+          <!-- </div> -->
           <div id="hintLink" class="fw-panel">
             <h2>Help</h2>
             <div>
@@ -153,18 +129,18 @@
             </div>
           </div>
 
-          <section class="fw-panel fw-instructions" tabindex="0" aria-label="How to play">
-            <h2>How to play</h2>
-            <ol>
-              <li>Find the Sanskrit words from the Bhagavad Gita shloka</li> 
-              <li>Tap the first अक्षर (character) of each word.</li>
-              <li>Words can appear horizontally, vertically, or diagonally in any direction. Found words are highlighted.</li>
-              <li>Incorrect clicks cost 1 point. Correct clicks count towards the Words Found counter.</li>
-              <li>Hint 1 shows the full shloka in order (−10 points). Hint 2 then unlocks and bolds the hidden words (−20 points). Each hint costs points once.</li>
-              <li>Choose a difficulty to play a new board, or select Retry to try again.</li>
-              <li>Final scores are submitted to the leaderboard</li>
-            </ol>
-          </section>
+          <dialog id="help-dialog" class="tutorial-card" aria-label="help-title">
+           <small>QUICK TUTORIAL</small>
+            <h2 id="help-title">How to play</h2>
+            <div class="tutorial-steps">
+              <div><b>1</b></div>
+              <div><b>2</b></div>
+              <div><b>3</b></div>
+            </div>
+            <p class="tutorial-note">Incorrect clicks cost points. Need Help? Use Hint 1 to reveal the full shloka (-10 points) 
+              or unlock Hint 2 to highlight the hidden words in bold </p>
+            <form method="dialog"><button type="submit" class="tutorial-start">Got it</button></form>
+          </dialog>
         </aside>
       </div>
     </main>
@@ -342,8 +318,9 @@ window.closeScorePopup = closeScorePopup;
 
       function renderScore() {
         const seconds = hasStarted ? elapsedSeconds() : 0;
+        
         const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-        liveScoreEl.textContent = "Time: " + clock + " · Score: " + currentScore(seconds) + " / 100";
+        document.getElementById("elapsedTime").textContent = clock;
       }
 
       function updateHints() {
@@ -378,6 +355,12 @@ window.closeScorePopup = closeScorePopup;
 
       window.data = data;
       window.wordList = wordList;
+
+      const tutorial = document.getElementById("help-dialog");
+
+      document.getElementById("fwInstructions").addEventListener("click", () => {
+        tutorial.showModal();
+      })
 
       function populateWlist(fildat) {
 
@@ -1040,6 +1023,6 @@ window.closeScorePopup = closeScorePopup;
     </script>
  
 
-  </body>
   <script>lucide.createIcons()</script>
+  </body>
 </html>
