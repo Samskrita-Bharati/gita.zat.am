@@ -1,25 +1,25 @@
 /* Only loaded by the Games Word Search page. */
 #fwGameShell.zatam-game-shell {
-  width: min(1120px, calc(100% - 24px));
-  max-width: none;
+  width: min(928px, calc(100% - 24px));
+  max-width: none; 
   height: auto;
-  margin: 1.5rem auto;
+  margin: 0 auto;
   padding: 0;
   overflow: visible;
-  color: var(--text);
-}
-
-#fwGameShell .fw-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 290px);
-  align-items: start;
-  gap: 1.25rem;
+  color: var(--text);  
 }
 
 #fwGameShell #footer {
   display: grid;
   gap: 0.75rem;
   min-width: 0;
+}
+
+#fwGameShell .fw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 12px;
 }
 
 #fwGameShell .fw-panel {
@@ -31,6 +31,37 @@
   box-shadow: var(--shadow-sm);
 }
 
+#fwGameShell .zatam-game-header{
+  position: relative; 
+  top: 10px;
+}
+
+#fwGameShell .zatam-game-title {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: 34.56px;
+  font-weight: 700;
+  color: rgb(9, 38, 74);
+  font-style: normal;
+  letter-spacing: normal;
+  line-height: 38.7070px;
+
+}
+
+#fwGameShell #footer {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+/* 
+#fwGameShell .tutorial-card {
+  min-width: 0;
+  padding: clamp(0.625rem, 2vw, 1.125rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+  */
 #fwGameShell #lead {
   margin-bottom: 0.75rem;
   padding: 0;
@@ -45,6 +76,7 @@
   color: var(--navy);
   font-size: 1.125rem;
   font-weight: 700;
+  margin: 0 0 6px;
 }
 
 #fwGameShell #finishMessage {
@@ -52,20 +84,36 @@
   font-size: 1.125rem;
 }
 
-#fwGameShell #gridParent {
-  padding: 0;
+#fwGameShell #level.strands-size-toggle {
+  width: auto;
+  height: auto;
+  padding: 3px;
+  margin: 0;
+  position: static;
+  background-color: #F4F9FC;
 }
+
+#fwGameShell #gridParent { padding: 0; }
 
 #fwGameShell #grid {
   /* Existing script still sets inline dimensions; let the card size the board. */
-  width: min(100%, 580px) !important;
+  width: min(100%, 460px) !important;
   height: auto !important;
   aspect-ratio: 1;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+  margin: 0 auto;
+  padding: 4px;
+  box-sizing: border-box;
 }
 
+#fwGameShell .fw-board {
+  padding: 10px 12px;
+  border-radius: 16px;
+  min-width: 0;
+  
+}
 #fwGameShell #grid table {
   table-layout: fixed;
   border-collapse: collapse;
@@ -80,9 +128,7 @@
   font-size: var(--font-size-body);
 }
 
-#fwGameShell #grid td:hover {
-  background: #fff0cf;
-}
+#fwGameShell #grid td:hover { background: #fff0cf; }
 
 #fwGameShell #grid td > span {
   display: grid;
@@ -91,11 +137,9 @@
   line-height: 1.15;
 }
 
-#fwGameShell #grid td .markers {
-  pointer-events: none;
-}
+#fwGameShell #grid td .markers { pointer-events: none; }
 
-#fwGameShell #level,
+/* #fwGameShell #level, */
 #fwGameShell #hintLink,
 #fwGameShell #refreshLink {
   position: static;
@@ -105,12 +149,141 @@
   font-size: var(--font-size-body);
 }
 
-#fwGameShell .leveltext {
+/* #fwGameShell .leveltext {
   display: block;
   font-size: var(--font-size-body);
 }
 
-#fwGameShell #level ul,
+#fwGameShell #level ul, */
+
+#fwGameShell .tutorial-help-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #b8d6e5;
+  border-radius: 50%;
+  background: #eef8ff;
+  color: #267aa7;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#fwGameShell .tutorial-help-btn:hover {
+  background: #dff2ff;
+}
+
+/* #root .tutorial-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #dff2ff;
+  color: #2878a4;
+  font-weight: 900;
+} */
+
+#fwGameShell .tutorial-steps {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+#fwGameShell .tutorial-steps > div {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f7fafb;
+  border: 1px solid #e1e8eb;
+}
+
+#fwGameShell .tutorial-steps b {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2f9fda;
+  color: white;
+}
+
+#fwGameShell .tutorial-steps p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+#fwGameShell .tutorial-demo {
+  margin: 18px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+  width: fit-content;
+}
+
+#fwGameShell .tutorial-demo span {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #d6f1ff;
+  border: 2px solid #319dd4;
+  font: 700 1rem var(--dev);
+  position: relative;
+  z-index: 2;
+}
+
+ #fwGameShell .tutorial-demo > i {
+  width: 34px;
+  height: 7px;
+  background: #319dd4;
+  display: block;
+}
+
+#fwGameShell .tutorial-demo i.diag {
+  transform: rotate(-30deg);
+  transform-origin: center;
+}
+
+#fwGameShell .tutorial-search{
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  z-index: 3;
+  color: var(--navy);
+}
+
+#fwGameShell .tutorial-search svg {
+  width: 56px;
+  height: 56px;
+  stroke-width: 1.5;
+}
+
+#fwGameShell .tutorial-note {
+  margin: 8px 0 18px;
+  color: var(--ink-soft);
+  font-size: .82rem;
+}
+
+#fwGameShell .tutorial-start {
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--navy);
+  color: white;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 #fwGameShell #hintLink > div:first-of-type {
   display: flex;
   flex-wrap: wrap;
@@ -140,31 +313,35 @@
   background: var(--cream-dark);
 }
 
+#fwGameShell #foundMessage{
+  display: flex;
+  justify-content: space-between;
+  margin-right: auto;
+}
+
 #fwGameShell #footer a img {
   width: 22px;
   height: 26px;
   object-fit: contain;
 }
 
-#fwGameShell .fw-instructions {
+/* #fwGameShell .tutorial-card {
   max-height: 320px;
   overflow-y: auto;
   line-height: 1.55;
-}
+} */
 
-#fwGameShell .fw-instructions ol {
+/* #fwGameShell .fw-instructions ol {
   margin: 0;
   padding-left: 1.25rem;
-}
+} */
 
-#fwGameShell .fw-instructions li + li {
-  margin-top: 0.375rem;
-}
+/* #fwGameShell .fw-instructions li + li { margin-top: 0.375rem; } */
 
 #fwGameShell #hintPopup {
   inset: 0;
   z-index: 6000;
-  width: auto;
+  width: auto; 
   height: auto;
   overflow: auto;
 }
@@ -178,9 +355,7 @@
 }
 
 @media (max-width: 740px) {
-  #fwGameShell .fw-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  #fwGameShell .fw-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Sizes above 10 are also supported by the existing URL parameter. */
@@ -192,8 +367,10 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 16px;
   margin-bottom: 0.75rem;
+  margin: 0;
+
 }
 
 #fwGameShell .fw-actions button {
@@ -212,16 +389,14 @@
   color: var(--white);
 }
 
-#fwGameShell #fwStart:disabled {
-  opacity: 0.55;
-}
+#fwGameShell #fwStart:disabled { opacity: .55; }
 
 /* Keep the completion status and action aligned with the final score. */
 #fwGameShell #fwSaveStatus {
   margin: 0 0 0.5rem;
   color: var(--muted);
   text-align: center;
-  font-size: 0.875rem;
+  font-size: .875rem;
 }
 
 #fwGameShell #fwSaveStatus:empty,
@@ -244,9 +419,7 @@
   text-decoration: none;
 }
 
-#fwGameShell #fwNext:hover {
-  background: var(--navy-dark);
-}
+#fwGameShell #fwNext:hover { background: var(--navy-dark); }
 
 #fwGameShell #fwNext:focus-visible {
   outline: 2px solid var(--accent-blue);
@@ -263,21 +436,26 @@
   border-radius: var(--radius-sm);
   color: var(--navy);
   background: var(--cream-dark);
-  font-weight: 700;
+  font-weight: 700; 
 }
 
 #fwGameShell #hintLink button img {
   width: 22px;
   height: 26px;
-  object-fit: contain;
-}
+  object-fit: contain;  
+}  
 
 #fwGameShell #hintLink button:disabled {
-  opacity: 0.55;
+  opacity: .55;
   cursor: not-allowed;
 }
 
+#fwGameShell #gridParent {
+  padding-top: 4px;
+}
+/* 
 #fwGameShell #level a[aria-current="true"] {
   background: var(--navy);
   color: var(--white);
-}
+} 
+/*

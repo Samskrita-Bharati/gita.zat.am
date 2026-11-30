@@ -11,7 +11,7 @@ body {
   text-align: center;
   padding-bottom: 0.5rem;
   font-size: 1.4em;
-  line-height: 1.5;
+  line-height: 1.5; 
 }
 
 #statusMessage {
@@ -44,14 +44,14 @@ body {
 }
 
 #nFound {
-  font-size: 1em;
+  font-size: 1.0em;
 }
 
-#totalWords {
-  font-size: 1em;
+#totalWords{
+  font-size: 1.0em;
 }
 
-#slash {
+#slash{
   font-size: 18px;
 }
 
@@ -596,12 +596,10 @@ input:checked + .slider:before {
   border: 1px solid #dce7f1;
 }
 
-.bp26CelebrateScore[hidden] {
-  display: none;
-}
+.bp26CelebrateScore[hidden] { display: none; }
 .bp26CelebrateScore span {
   font-size: 11px;
-  letter-spacing: 0.09em;
+  letter-spacing: .09em;
   font-weight: 800;
 }
 .bp26CelebrateScore strong {
@@ -632,10 +630,7 @@ input:checked + .slider:before {
   min-height: 46px;
   margin: 0;
   border-radius: 10px;
-  font:
-    700 14px/1.3 Arial,
-    "Noto Sans Devanagari",
-    sans-serif;
+  font: 700 14px/1.3 Arial, "Noto Sans Devanagari", sans-serif;
   cursor: pointer;
 }
 
@@ -652,40 +647,25 @@ input:checked + .slider:before {
   border: 1px solid #d5c6af;
 }
 
-.bp26CelebrateActions > button:hover {
-  filter: brightness(0.95);
-}
+.bp26CelebrateActions > button:hover { filter: brightness(0.95); }
 .bp26CelebrateActions > button:focus-visible {
   outline: 3px solid #f6b23b;
   outline-offset: 3px;
 }
 
 @media (max-width: 430px) {
-  .bp26CelebrateActions {
-    flex-direction: column;
-  }
+  .bp26CelebrateActions { flex-direction: column; }
   .bp26CelebrateActions > .gg-share-inline-button,
-  .bp26CelebrateActions > .bp26Btn {
-    flex: none;
-    width: 100%;
-  }
+  .bp26CelebrateActions > .bp26Btn { flex: none; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bp26Sparkles {
-    animation: none;
-  }
+  .bp26Sparkles { animation: none; }
 }
 
 @keyframes bp26Pop {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .bp26Confetti {
@@ -711,46 +691,45 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 15px
 }
 
-#wordsFoundContainer {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  position: relative;
-  left: 130px;
-  white-space: nowrap;
-
-  padding: 1px 1.25rem;
-  border: 1px solid var(--navy);
-  border-radius: var(--radius-sm);
-  background: var(--white);
-  color: var(--navy);
-  cursor: pointer;
+#wordsFoundContainer{
+  background: #dff1e4;
+  color: #267653;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13.12px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 4px 7px;
+  margin: 0;
+  display: block;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
-#fwRetry {
-  display: flex;
+#fwRetry{
+    display: flex;
   align-items: center;
   gap: 5px;
   position: relative;
   right: 135px;
   white-space: nowrap;
 }
-
+ 
 #fwRetry svg {
   width: 18px;
   height: 18px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px){
+
   #wordsFoundContainer {
     left: 10px;
   }
-  #fwRetry {
+  #fwRetry{
     right: 10px;
-  }
+  } 
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -765,4 +744,4 @@ input:checked + .slider:before {
   #fwGameShell .fw-panel h2 {
     font-size: 20px !important;
   }
-}
+} 
