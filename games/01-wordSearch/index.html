@@ -760,7 +760,7 @@ window.closeScorePopup = closeScorePopup;
             // const scoreSummary = liveScoreEl.textContent;
             // liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
 
-            try {
+            try { 
               const result = await submitGameScore(scoreBoard, {
                 levelId: `${verse.ch}.${verse.vn}-${level.id}`,
                 levelName: `Shloka ${verse.ch}.${verse.vn} · ${level.name}`,

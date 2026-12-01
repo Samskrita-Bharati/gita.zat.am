@@ -114,7 +114,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
   align-items: start;
   gap: 12px;
-}
+} 
 
 #fwGameShell .fw-board {
   background: white;
