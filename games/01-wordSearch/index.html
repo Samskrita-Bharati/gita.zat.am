@@ -110,17 +110,17 @@
 
         <dl class="strands-score-list">
     <div>
-      <dt>This run</dt>
+      <dt>THIS RUN</dt>
       <dd id="runPoints">100</dd>
     </div>
 
     <div>
-      <dt>Best for shloka</dt>
+      <dt>Best for this shloka</dt>
       <dd id="bestScore">0</dd>
     </div>
 
     <div>
-      <dt>Best total</dt>
+      <dt>BEST TOTAL</dt>
       <dd id="totalPoints">0</dd>
     </div>
 
@@ -135,16 +135,16 @@
             <!-- <div class="leveltext"></div> -->
           <!-- </div> -->
           <div id="hintLink" class="fw-panel">
-            <h2>Help</h2>
+            <h2>Hints</h2>
             <div>
               <button id="fwHint1" type="button" onclick="showHint1()" disabled>
                 <img src="./imgs/hint.png" alt="help" />
-                Shloka<span>(−10 points)</span>
+                Shloka<span>-10</span>
               </button>
 
               <button id="fwHint2" type="button" onclick="showHint2()" disabled>
                 <img src="./imgs/hint2.png" alt="help" />
-                Highlight<span>(−20 points)</span>
+                Highlight<span>-20</span>
               </button>
             </div>
 
@@ -377,6 +377,7 @@ window.closeScorePopup = closeScorePopup;
         
         const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
         document.getElementById("elapsedTime").textContent = clock;
+        document.getElementById("runPoints").textContent = currentScore();
       }
 
       function updateHints() {
@@ -399,6 +400,31 @@ window.closeScorePopup = closeScorePopup;
       // var selectId = new URLSearchParams(window.location.search).get("id");
       const verse = await getShlokaVerseFromUrl(window.location.search);
       const data = cleanShlokaText(verse?.txt ?? "");
+
+      const BEST_SCORE_KEY = "wordSearch-bestScore";
+      const shlokaKey = `${verse?.ch}.${verse.vn}-${level.id}`;
+
+      let bestScore ={};
+
+      try {
+        bestScore = JSON.parse(
+          localStorage.getItem(BEST_SCORE_KEY) || "{}"
+        ) || {};
+      } catch {
+        bestScore = {};
+      }
+
+      function renderBestScores() {
+      document.getElementById("bestScore").textContent = 
+      bestScore[shlokaKey] ?? 0;
+    
+      document.getElementById("totalPoints").textContent = 
+      Object.values(bestScore).reduce(
+        (sum, score) => sum + (Number(score) || 0), 0
+      );
+    }
+
+    renderBestScores();
 
       document.getElementById("shlokaTitle").textContent = 
       verse ? `Shloka ${verse.ch}.${verse.vn}` : "Shloka"
@@ -566,6 +592,8 @@ window.closeScorePopup = closeScorePopup;
           const total = placedWords.length;
           const found = foundTargets.size;
 
+          document.getElementById("progressWordsFound").textContent = `${found} / ${total}`;
+
           document.getElementById("discoveryStatus").textContent = 
           `${found} found • ${total - found} left `;
 
@@ -657,6 +685,29 @@ window.closeScorePopup = closeScorePopup;
             const completedIn = elapsedSeconds();
             const finalScore = currentScore(completedIn);
 
+            bestScore[shlokaKey] = Math.max(
+            bestScore[shlokaKey] ?? 0,
+            finalScore
+            );
+
+            localStorage.setItem(
+            BEST_SCORE_KEY,
+            JSON.stringify(bestScore)
+            );
+
+            document.getElementById("bestScore").textContent =
+            bestScore[shlokaKey];
+
+            document.getElementById("totalPoints").textContent = 
+            Object.values(bestScore).reduce(
+              (sum, score) => sum + (Number(score) || 0), 0
+            );
+
+            document.getElementById("totalPoints").textContent = 
+            Object.values(bestScore).reduce(
+              (sum, score) => sum + (Number(score) || 0), 0
+            );
+
             const breakdown = {
             wordPoints: 0,
             completionPoints: 100,
@@ -704,7 +755,7 @@ window.closeScorePopup = closeScorePopup;
          showScorePopup({
         title: `श्लोकः ${verse.ch}.${verse.vn}`,
         breakdown: breakdown,
-        bestScore: finalScore,
+        bestScore: bestScore[shlokaKey],
         leaderboard: `Leaderboard score saved: ${finalScore}/100`,
         submittingScore: false,
         onReplay: () => window.location.reload(),
