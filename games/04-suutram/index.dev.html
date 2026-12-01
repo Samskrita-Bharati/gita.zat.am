@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Keep the game hidden until Firebase authentication is verified. -->
+    <style>
+      html:not(.gg-authenticated) {
+        visibility: hidden !important;
+      }
+    </style>
+    <script type="module" src="../shared/auth-guard.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fffaf2" />
@@ -38,7 +45,13 @@
     </header>
     <div id="root"></div>
     <script type="module" src="./share-bridge.js"></script>
-    <script type="module" src="./src/main.tsx"></script>
+    <!-- Do not mount React before the auth guard resolves. -->
+    <script type="module">
+      await import("../shared/auth-guard.js");
+      if (document.documentElement.classList.contains("gg-authenticated")) {
+        await import("./src/main.tsx");
+      }
+    </script>
     <script>
       // Keep shared navigation at its existing portal URL in development and production.
       // The game build must not bundle or replace the portal's shared navbar files.
