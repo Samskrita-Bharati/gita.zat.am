@@ -4,14 +4,16 @@ const quote = document.getElementById("quote");
 const input = document.getElementById("typedValue");
 const message = document.getElementById("message");
 const meaning = document.getElementById("meaning");
-const resultDialog = document.getElementById("bp26CelebrateOverlay");
-const resultSubtitle = document.getElementById("bp26CelebrateSub");
-const resultScore = document.getElementById("bp26CelebrateScoreValue");
-const resultStatus = document.getElementById("typingResultStatus");
 
-resultDialog.addEventListener("close", () => {
-  if (!start.disabled) start.focus();
-});
+import {
+  showScorePopup,
+  closeScorePopup,
+} from "../shared/popup-built/score-popup.js?v=6";
+import {
+  showCompletedScoreShare,
+  clearCompletedScoreShare,
+} from "../shared/score-share.js";
+import "../04-suutram/share-bridge.js";
 
 let gameData;
 let round;
@@ -200,44 +202,76 @@ input.addEventListener("input", (event) => {
   }
 });
 
+const bestTypingScores = new Map();
+
 async function finishRound() {
   playing = false;
   input.hidden = true;
   showMeanings(round.verses);
 
-  const [shloka] = round.verses;
-  const score = Math.max(0, 100 - mistakes * 5);
+  const { verse } = round.verses[0];
+  const verseReference = `${verse.ch}.${verse.vn}`;
+  const penalty = Math.min(100, mistakes * 5);
+  const score = 100 - penalty;
+  const bestScore = Math.max(bestTypingScores.get(round.date) ?? 0, score);
+  bestTypingScores.set(round.date, bestScore);
+
   const summary = `Shloka complete! ${score}/100 · Mistakes: ${mistakes}`;
+  const popupOptions = {
+    title: `श्लोकः ${verseReference}`,
+    breakdown: {
+      wordPoints: 0,
+      completionPoints: 100,
+      speedBonus: 0,
+      hintPenalty: 0,
+      total: score,
+      elapsedSeconds: 0,
+      hintsUsed: 0,
+      stars: score >= 90 ? 3 : score >= 70 ? 2 : score > 0 ? 1 : 0,
+    },
+    bestScore,
+    onReplay: () => {
+      closeScorePopup();
+      clearCompletedScoreShare();
+      start.click();
+    },
+    onViewLeaderboard: () => {
+      window.location.assign("../../leaderboard/index.html");
+    },
+    onBack: () => {
+      window.location.assign("../../");
+    },
+  };
 
   start.textContent = "Replay";
   start.hidden = false;
   start.disabled = true;
-
-  resultSubtitle.textContent = `Chapter ${shloka.verse.ch}, Shloka ${shloka.verse.vn} · Mistakes: ${mistakes}`;
-  resultScore.textContent = String(score);
-  resultStatus.textContent = "Saving score…";
   message.textContent = `${summary} · Saving score…`;
-  resultDialog.showModal();
 
-  let saveStatus;
+  showScorePopup({
+    ...popupOptions,
+    leaderboard: `Mistakes: ${mistakes} (−${penalty}) · Saving score…`,
+    submittingScore: true,
+  });
+
+  let saveStatus = "Leaderboard unavailable.";
+
   try {
-    if (!gameData.scorer) {
-      saveStatus = "Leaderboard unavailable.";
-    } else {
+    if (gameData.scorer) {
       const result = await gameData.scorer.submitGameScore(score, {
         levelId: round.date,
         levelName: `Daily Typing · ${round.date}`,
         metrics: {
           mistakes,
           puzzleDate: round.date,
-          shlokaId: shloka.verse.id,
+          shlokaId: verse.id,
         },
       });
 
       if (result.ok) {
-        saveStatus = "Score saved to the leaderboard.";
+        saveStatus = `Leaderboard score saved: ${score}/100.`;
       } else if (result.reason === "not-signed-in") {
-        saveStatus = "Sign in to save future scores.";
+        saveStatus = "Sign in to save your score.";
       } else if (result.reason === "already-submitted") {
         saveStatus = "Score already submitted for this round.";
       } else {
@@ -248,9 +282,20 @@ async function finishRound() {
     console.error("Could not confirm the typing score save.", error);
     saveStatus = "Could not confirm the leaderboard save.";
   } finally {
-    resultStatus.textContent = saveStatus;
-    message.textContent = `${summary} · ${saveStatus}`;
     start.disabled = false;
-    if (!resultDialog.open) start.focus();
+    message.textContent = `${summary} · ${saveStatus}`;
+
+    showCompletedScoreShare({
+      score,
+      gameId: "057-gita-typing",
+      gameName: "Gita Typing",
+      levelName: `Shloka ${verseReference}`,
+    });
+
+    showScorePopup({
+      ...popupOptions,
+      leaderboard: `Mistakes: ${mistakes} (−${penalty}) · ${saveStatus}`,
+      submittingScore: false,
+    });
   }
 }
