@@ -151,11 +151,23 @@ start.addEventListener("click", async () => {
   gameData ??= await loadGameData();
 
   const today = new Date();
-  const { verses } = gameData.schedule.getDailySchedule(gameData.verses, today);
-  const shloka = verses[0];
+  const requestedId = new URLSearchParams(window.location.search).get("id");
 
-  if (!shloka) {
-    throw new Error("There is no scheduled shloka for today.");
+  let shloka;
+
+  if (requestedId === null) {
+    const { verses } = gameData.schedule.getDailySchedule(gameData.verses, today);
+    shloka = verses[0];
+
+    if (!shloka) {
+      throw new Error("There is no scheduled shloka for today.");
+    }
+  } else {
+    shloka = gameData.verses.find((verse) => String(verse.id) === requestedId);
+
+    if (!shloka) {
+      throw new Error(`No shloka found for ID "${requestedId}".`);
+    }
   }
 
   round = {
