@@ -1,4 +1,5 @@
 import { getDailySchedule, SCHEDULE_START } from "../../shlokasToday/daily-schedule.mjs";
+
 import { cleanShlokaText } from "../../shlokasToday/shlokasToday.js";
 
 const versesUrl = new URL("../../assets/bhagavad-gita-verses.json", import.meta.url);
