@@ -719,15 +719,15 @@ window.closeScorePopup = closeScorePopup;
 
             const completedIn = elapsedSeconds();
             const wordPoints = foundTargets.size * 15;
-            const completionPoints = 100;
+            const runScorePoints = currentScore();
             const speedBonus = speedBonusNow(completedIn);
             const hintPenalties = (usedHints.has(1) ? 10 : 0) +
                                   (usedHints.has(2) ? 20 : 0);
-            const finalScore = Math.max(0, wordPoints + completionPoints + speedBonus - hintPenalties);
+            const finalScore = Math.max(0, wordPoints + runScorePoints + speedBonus - hintPenalties);
             const maximum = placedWords.length * 15 + 200;
             
-            const scoreBoard = currentScore();
-            document.getElementById("runPoints").textContent = currentScore();
+            const scoreBoard = finalScore;
+            document.getElementById("runPoints").textContent = finalScore;
             bestScore[shlokaKey] = Math.max(
             bestScore[shlokaKey] ?? 0,
             finalScore
@@ -753,7 +753,7 @@ window.closeScorePopup = closeScorePopup;
 
             const breakdown = {
             wordPoints: wordPoints,
-            completionPoints: completionPoints,
+            completionPoints: runScorePoints,
             speedBonus: speedBonus,
             hintPenalty: hintPenalties,
             total: finalScore,
@@ -796,12 +796,22 @@ window.closeScorePopup = closeScorePopup;
             }
 
         const observe = new MutationObserver (() => {
-          const label = document.querySelector(
+          const wordsLabel = document.querySelector(
             ".score-breakdown > div:first-child > span"
           );
 
-          if (label) {
-            label.textContent = "Words Completed";
+          const completionLabel =  document.querySelector(
+            ".score-breakdown > div:nth-child(2) > span"
+          );
+
+            const totalLabel =  document.querySelector(
+            ".score-breakdown > div:nth-child(5) > span"
+          );
+
+          if (wordsLabel && completionLabel && totalLabel) {
+            wordsLabel.textContent = "Words Found (+15/word)";
+            completionLabel.textContent = "Run Score";
+            totalLabel.textContent = "Total Score";
             observe.disconnect();
           }
         });
@@ -810,12 +820,12 @@ window.closeScorePopup = closeScorePopup;
           childList: true, 
           subtree: true
         });
+
          showScorePopup({
         title: `श्लोकः ${verse.ch}.${verse.vn}`,
         breakdown: breakdown,
-        
         bestScore: bestScore[shlokaKey],
-        leaderboard: `Leaderboard score saved: ${scoreBoard}/100`,
+        leaderboard: `Leaderboard score saved: ${scoreBoard}`,
         submittingScore: false,
         onReplay: () => window.location.reload(),
         onViewLeaderboard: () => window.location.assign("../../leaderboard/index.html"),

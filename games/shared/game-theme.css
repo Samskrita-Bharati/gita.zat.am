@@ -123,7 +123,7 @@
    INSTRUCTIONS
    ========================================================= */
 
-.zatam-game-instructions {
+/* .zatam-game-instructions {
   margin-bottom: 1.25rem;
 
   padding: 1rem 1.125rem;
@@ -133,9 +133,9 @@
   border: 1px solid var(--border);
   border-left: 4px solid var(--gold);
   border-radius: var(--radius);
-}
+} */
 
-.zatam-game-instructions p {
+/* .zatam-game-instructions p {
   margin: 0;
 
   color: var(--text);
@@ -145,7 +145,7 @@
 
 .zatam-game-instructions p + p {
   margin-top: 0.5rem;
-}
+} */
 
 /* =========================================================
    STATS
