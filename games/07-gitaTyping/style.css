@@ -304,3 +304,138 @@ input#typedValue[aria-invalid="true"] {
   font-weight: 800;
   line-height: 1.3;
 }
+
+body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(1),
+body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(3),
+body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
+  display: none;
+}
+
+.typing-shell {
+  width: min(928px, calc(100% - 24px));
+  max-width: none;
+}
+
+.typing-verse-bar,
+.typing-board-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.typing-verse-bar {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+#reference {
+  margin: 0;
+  color: var(--navy-dark);
+}
+
+#typingDate {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.typing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+  align-items: start;
+  gap: 0.875rem;
+}
+
+.typing-sidebar {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.typing-sidebar > .zatam-game-card + .zatam-game-card {
+  margin-top: 0;
+}
+
+.typing-layout .typing-card,
+.typing-panel {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.typing-board-header {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.typing-board-header h2,
+.typing-panel h2 {
+  margin: 0;
+  color: var(--navy-dark);
+  font-size: 1.05rem;
+}
+
+.typing-word-badge {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--typing-tint, #fff0dc);
+  color: var(--typing-orange-dark, #963b07);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.typing-card #quote {
+  margin: 1rem 0;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.typing-card #info {
+  margin: 0.75rem auto 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.typing-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.typing-stats > div {
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--cream);
+}
+
+.typing-stats dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.typing-stats dd {
+  margin: 0.2rem 0 0;
+  color: var(--navy-dark);
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.typing-panel #meaning,
+#typingMeaningPlaceholder {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#typingMeaningPlaceholder {
+  color: var(--muted);
+}
+
+@media (max-width: 740px) {
+  .typing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
