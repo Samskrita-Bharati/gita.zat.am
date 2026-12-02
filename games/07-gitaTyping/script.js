@@ -1,4 +1,3 @@
-const start = document.getElementById("start");
 const reference = document.getElementById("reference");
 const quote = document.getElementById("quote");
 const input = document.getElementById("typedValue");
@@ -14,7 +13,7 @@ const typingElapsed = document.getElementById("typingElapsed");
 const typingWpm = document.getElementById("typingWpm");
 const typingMeaningPlaceholder = document.getElementById("typingMeaningPlaceholder");
 
-let typingStartedAt = 0;
+let typingStartedAt = null;
 let typingTimer;
 
 function updateTypingStats(elapsedMs = performance.now() - typingStartedAt) {
@@ -82,7 +81,7 @@ function localDateKey(date) {
 }
 
 function verseLabel(verse) {
-  return `Chapter ${verse.ch}, Shloka ${verse.vn}`;
+  return `Shloka ${verse.ch}.${verse.vn}`;
 }
 
 function getTypingVerse(verse, typing) {
@@ -143,65 +142,59 @@ function showMeanings(verses) {
   typingMeaningPlaceholder.hidden = true;
 }
 
-start.addEventListener("click", async () => {
-  start.disabled = true;
-  message.textContent = "Loading today’s shloka…";
+async function prepareRound() {
+  playing = false;
+  clearInterval(typingTimer);
+  typingStartedAt = null;
+  input.hidden = true;
+  message.textContent = "Loading shloka…";
 
   try {
-  gameData ??= await loadGameData();
+    gameData ??= await loadGameData();
 
-  const today = new Date();
-  const { verses } = gameData.schedule.getDailySchedule(gameData.verses, today);
-  const shloka = verses[0];
+    const today = new Date();
+    const requestedId = new URLSearchParams(window.location.search).get("id");
+    const shloka = requestedId === null
+      ? gameData.schedule.getDailySchedule(gameData.verses, today).verses[0]
+      : gameData.verses.find((verse) => String(verse.id) === requestedId);
 
-  if (!shloka) {
-    throw new Error("There is no scheduled shloka for today.");
-  }
+    if (!shloka) {
+      throw new Error(requestedId === null
+        ? "There is no scheduled shloka for today."
+        : `No shloka found for ID "${requestedId}".`);
+    }
 
-  round = {
-    date: localDateKey(today),
-    verses: [getTypingVerse(shloka, gameData.typing)],
-  };
+    round = {
+      date: localDateKey(today),
+      verses: [getTypingVerse(shloka, gameData.typing)],
+    };
 
-  renderVerses(round.verses);
+    renderVerses(round.verses);
+    wordIndex = 0;
+    mistakes = 0;
 
+    reference.textContent = verseLabel(shloka);
+    typingDate.textContent = round.date;
+    meaning.replaceChildren();
+    meaning.hidden = true;
+    typingMeaningPlaceholder.hidden = false;
+
+    const previousBest = bestTypingScores.get(round.date);
+    typingBestScore.textContent = previousBest == null ? "—" : `${previousBest}/100`;
+
+    input.value = "";
+    input.removeAttribute("aria-invalid");
+    wordElements[0].classList.add("highlight");
+    updateTypingStats(0);
+
+    playing = true;
+    input.hidden = false;
+    message.textContent = "";
   } catch (error) {
     console.error(error);
     message.textContent = error.message;
-    start.disabled = false;
-    return;
   }
-
-  wordIndex = 0;
-  mistakes = 0;
-  reference.textContent = verseLabel(round.verses[0].verse);
-  typingDate.textContent = round.date;
-
-  meaning.replaceChildren();
-  meaning.hidden = true;
-  typingMeaningPlaceholder.hidden = false;
-
-  const previousBest = bestTypingScores.get(round.date);
-  typingBestScore.textContent = previousBest == null ? "—" : `${previousBest}/100`;
-  message.textContent = "";
-  input.value = "";
-  input.removeAttribute("aria-invalid");
-  wordElements[0].classList.add("highlight");
-
-  gameData.scorer?.initGameScore({
-    gameId: "057-gita-typing",
-    gameName: "Gita Typing",
-  });
-
-  playing = true;
-  clearInterval(typingTimer);
-  typingStartedAt = performance.now();
-  updateTypingStats(0);
-  typingTimer = setInterval(() => updateTypingStats(), 250);
-  start.hidden = true;
-  input.hidden = false;
-  input.focus();
-});
+}
 
 input.addEventListener("input", (event) => {
   if (!playing || event.isComposing) return;
@@ -209,6 +202,19 @@ input.addEventListener("input", (event) => {
   const currentWord = wordElements[wordIndex];
   const expected = currentWord.textContent;
   const typed = input.value.trim();
+
+  if (typingStartedAt === null) {
+    if (typed.length === 0) return;
+
+    gameData.scorer?.initGameScore({
+      gameId: "057-gita-typing",
+      gameName: "Gita Typing",
+    });
+
+    typingStartedAt = performance.now();
+    updateTypingStats(0);
+    typingTimer = setInterval(() => updateTypingStats(), 250);
+  }
 
   if (typed !== expected) {
     if (expected.startsWith(typed)) {
@@ -236,6 +242,58 @@ input.addEventListener("input", (event) => {
 
 const bestTypingScores = new Map();
 
+function addTypingMistakeRow(mistakeCount, deduction) {
+  let timeout;
+
+  function insertRow() {
+    const totalRow = document.querySelector(
+      ".result-card .score-breakdown > .score-total",
+    );
+
+    if (!totalRow) return false;
+
+    for (const row of totalRow.parentElement.children) {
+      const label = row.firstElementChild?.textContent.trim() ?? "";
+
+      if (/^(Words \+ spangram|Speed bonus|Hint cost)\b/i.test(label)) {
+        row.style.setProperty("display", "none", "important");
+      }
+    }
+
+    let row = totalRow.parentElement.querySelector("[data-typing-mistake-row]");
+
+    if (!row) {
+      row = document.createElement("div");
+      row.dataset.typingMistakeRow = "";
+
+      const label = document.createElement("span");
+      const points = document.createElement("b");
+
+      row.append(label, points);
+      totalRow.before(row);
+    }
+
+    row.firstElementChild.textContent = `Typing mistakes (${mistakeCount})`;
+    row.lastElementChild.textContent = deduction > 0 ? `−${deduction}` : "0";
+    row.lastElementChild.classList.toggle("penalty", deduction > 0);
+
+    return true;
+  }
+
+  if (insertRow()) return;
+
+  // The shared popup renders asynchronously.
+  const observer = new MutationObserver(() => {
+    if (insertRow()) {
+      observer.disconnect();
+      clearTimeout(timeout);
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  timeout = setTimeout(() => observer.disconnect(), 5000);
+}
+
 async function finishRound() {
   playing = false;
   clearInterval(typingTimer);
@@ -253,9 +311,6 @@ async function finishRound() {
   typingBestScore.textContent = `${bestScore}/100`;
   const summary = `Shloka complete! ${score}/100 · Mistakes: ${mistakes}`;
 
-  start.textContent = "Replay";
-  start.hidden = false;
-  start.disabled = true;
   message.textContent = `${summary} · Saving score…`;
 
   let saveStatus = "Leaderboard unavailable.";
@@ -286,7 +341,6 @@ async function finishRound() {
     console.error("Could not confirm the typing score save.", error);
     saveStatus = "Could not confirm the leaderboard save.";
   } finally {
-    start.disabled = false;
     message.textContent = `${summary} · ${saveStatus}`;
   }
 
@@ -310,12 +364,12 @@ async function finishRound() {
       stars: score >= 90 ? 3 : score >= 70 ? 2 : score > 0 ? 1 : 0,
     },
     bestScore,
-    leaderboard: `Mistakes: ${mistakes} (−${penalty}) · ${saveStatus}`,
+    leaderboard: saveStatus,
     submittingScore: false,
     onReplay: () => {
       closeScorePopup();
       clearCompletedScoreShare();
-      start.click();
+      void prepareRound();
     },
     onViewLeaderboard: () => {
       window.location.assign("../../leaderboard/index.html");
@@ -324,4 +378,7 @@ async function finishRound() {
       window.location.assign("../../");
     },
   });
+  addTypingMistakeRow(mistakes, penalty);
 }
+
+void prepareRound();
