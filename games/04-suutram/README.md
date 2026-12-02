@@ -1,57 +1,89 @@
-# Gita Strands — content preview
+# सूत्रम् Suutram (Gita Strands)
 
-Strands inside the Gita portal. This checkpoint replaces the original themed gameplay with two temporary Bhagavad Gita samples. It reuses the portal navbar and EN/SA language events.
+**Maintainer** Mehakdeep Kaur (@Macdeep2005)
+**Status** Active
+**Location** `games/04-suutram/`
+**Live page** [Play Suutram](https://gg.zat.am/games/04-suutram/)
 
-## Publish on the static portal
+## Overview
 
-After installing with `npm ci`, run `npm run publish:static` from this directory.
-Commit the regenerated `index.html` and `built/` files with the source changes.
-GitHub Pages serves those files at `/games/04-suutram/` without running Vite.
-The Vite dev server serves `index.dev.html` at the normal Strands URL.
-Do not edit the generated `index.html` by hand.
+Suutram is a Sanskrit word-connection game for the Bhagavad Gita portal. Players trace hidden words from a selected shloka through adjacent cells, practising how to recognize Sanskrit words in Devanagari.
 
-## Run
+## Main features
 
-From `games/04-suutram`, run `npm ci` if dependencies are not installed, then `npm run dev`.
+- 4×4 and 6×6 puzzles with shloka-based word selection and randomized layouts.
+- A short tutorial, word-path hints, and a full-shloka hint.
+- A results popup with run score, personal best, leaderboard status, and Share Score.
 
-- Portal: `http://localhost:8443/`
-- Sample shloka 1.1: `http://localhost:8443/games/04-suutram/?id=1`
-- Sample shloka 1.2: `http://localhost:8443/games/04-suutram/?id=2`
+## How it works
 
-Use the URL printed by Vite if the configured port is occupied.
+1. Open Suutram from a shloka card, or open the game directly to use the portal’s default shloka. Pick a grid size and dismiss the tutorial if it opens.
+2. Press and hold the first cell of a word, trace through adjacent cells, and release to submit it. Horizontal, vertical, and diagonal steps work with mouse or touch.
+3. Find every target word to open the results popup. From there, replay, open the leaderboard, return to Games, or share your score.
 
-## Content and board rules
+### Game rules and scoring
 
-- `src/data/sampleShlokas.ts` supplies temporary text and word arrays for IDs 1 and 2. Speaker labels remain in the displayed text but are excluded from these temporary target arrays. Final word arrays should come from the shared content functions.
-- `src/services/gitaContentService.ts` adapts a shloka into the existing board model. Replace the sample loader with Yue's shared functions when their interface is available.
-- Normalize words to NFC, remove verse-number/danda markers, deduplicate, and exclude words shorter than two grapheme cells or longer than the 36-cell capacity.
-- Segment with `Intl.Segmenter('sa', { granularity: 'grapheme' })`. Unsupported browsers display an error instead of splitting Sanskrit into code units. Grapheme segmentation does not perform sandhi splitting.
-- Seed selection by numeric shloka ID and puzzle version. Choose up to five eligible candidates, then prefer three targets that fit, falling back to two or one for sparse input. An empty eligible pool produces a clear error.
-- Choose a compact board no larger than 6×6. Target paths use adjacent cells without overlap; remaining cells contain seeded filler graphemes.
-- The same content/ID/version produces the same board with a compatible segmenter implementation. Replay does not choose new targets.
-- Found words turn green. Hints reveal an unfound path. Show Answer does not complete or score a round.
-- Sample navigation updates `?id=` and displays completed-shloka ticks. Confirming navigation away from an unfinished puzzle clears that run.
+- **Verse and board** The portal’s shared loader resolves the verse from `?id=` using the release schedule. Each board has up to three target words that fit the chosen grid. Each cell holds one grapheme.
+- **Timer and hints** The timer starts with the first board interaction and pauses while the tutorial is open. A word hint reveals one more cell along an unfound word’s path for 10 points. Unlocking the full shloka costs 20 points once per run.
+- **Run score** Earn 15 points per target, 100 for completion, and a speed bonus starting at 100 that drops by 15 each full minute, to a minimum of zero. Word-hint deductions have a 100-point floor before the full-shloka deduction.
+- **Words found** This score row counts points from regular target words. Finding every target word completes the puzzle.
+- **Leaderboard and sharing** Completion triggers an attempted leaderboard submission of the run score scaled to 0–100. A signed-out player can play and save a local best. Leaderboard submission requires sign-in. Share Score is opened from the results popup through the portal’s shared score-sharing module.
 
-## Local progress and scoring
+## Run locally
 
-Completed samples and best scores are saved under Gita-specific local storage keys. Old theme progress is not reused. An unfinished puzzle is not restored yet.
+Use Node.js 22.18+ within the 22.x series (or Node.js 24), npm, and a modern browser with `Intl.Segmenter`.
 
-The previous local scoring formula remains temporarily unchanged: 15 per word, 100 completion points, up to 100 speed bonus decreasing by 15 per completed minute, and 10 per hint. This is not a new agreed Gita scoring policy. No game leaderboard submissions or game account synchronization run in this preview.
+```bash
+cd games/04-suutram
+npm ci
+npm run dev
+```
 
-The portal navbar keeps its existing authentication behaviour. The Strands React entry no longer imports its own Firebase theme loader, login hook, cloud-progress service, leaderboard service or audio service. Unused legacy modules, fixtures and their regression tests are retained for a later cleanup checkpoint; do not interpret their presence as an active integration.
+Open [the local game](http://localhost:8443/games/04-suutram/?id=1), using the port printed by Vite if it differs. Expect a tutorial on the first visit, followed by a shloka reference and a playable grid. Use a test account if verifying leaderboard writes.
 
-## Tests
+## Important files
 
-`npm run test:ci` runs the original fixture validation and 3,000-board regression suite, the new Gita puzzle tests, then TypeScript and the production build.
+| File | Purpose |
+| --- | --- |
+| [`index.dev.html`](index.dev.html) | Vite entry with the shared portal navigation. |
+| [`src/App.tsx`](src/App.tsx) | Game flow, hints, timing, scoring, and local progress. |
+| [`src/services/gitaContentService.ts`](src/services/gitaContentService.ts) | Resolves verse content and selects target words for each board size. |
+| [`src/components/StrandBoard.tsx`](src/components/StrandBoard.tsx) | Grid rendering and pointer tracing. |
+| [`src/styles/`](src/styles/) | Game and responsive styles. |
+| [`index.html`](index.html) and [`built/`](built/) | Generated entry and assets served by the static portal. |
 
-`npm run test:gita` verifies 500 Gita boards, deterministic replays, grapheme boundaries, duplicate/single-cell exclusion, target paths, complete grids, preview ID handling and sparse input.
+## Dependencies and shared integrations
 
-Check manually: both sample URLs, shared EN/SA toggle, touch dragging, correct/incorrect selections, hints, answer mode, switching shlokas, completion ticks and local bests after reload. No live leaderboard writes are required for testing.
+- React, TypeScript, and Vite power the app. The browser’s `Intl.Segmenter` handles grapheme segmentation.
+- [Shared shloka utilities](../shared/shloka-utils.js) resolve verse IDs against the portal schedule and [verse data](../../assets/bhagavad-gita-verses.json).
+- [The leaderboard adapter](src/services/strandsLeaderboard.ts) uses [shared game scoring](../shared/game-score.js) for Firebase-backed submissions. Best scores and completion progress are also stored locally in the browser.
+- [The Share Score bridge](share-bridge.js) connects to [the shared score-sharing module](../shared/score-share.js). The normal portal configuration is supplied by the repository.
 
-## Still pending
+## Testing
 
-- Shared content functions and approved word sets for all shlokas.
-- Local-date release checks and clamping to today's highest allowed ID. The current ID clamp is only for the two-sample preview, not daily access control.
-- Handling dates before the release schedule begins.
-- Unfinished progress resume and the agreed replay/no-repeat policy.
-- Approved Gita scoring, new Firebase integration, completion reporting and streak rules.
+### Automated tests
+
+```bash
+npm run test:ci
+```
+
+Run from `games/04-suutram`. This validates generated Gita puzzles and runs the TypeScript and production build.
+
+### Manual checks
+
+- [ ] Launch the game from both daily shloka cards and verify the correct verse and hint text.
+- [ ] Trace words by mouse and touch on both grid sizes.
+- [ ] Verify the timer starts on interaction and pauses during the tutorial.
+- [ ] Complete a puzzle and check the run score, local best, leaderboard status, Replay, and Share Score.
+- [ ] Check desktop and phone layouts and the browser console.
+
+## Known issues and troubleshooting
+
+- Keyboard users can focus grid cells, but tracing a word currently requires mouse or touch.
+- If a browser cannot segment Sanskrit graphemes, retry with a current browser that supports `Intl.Segmenter`.
+
+## Handoff notes
+
+After changing game source, run `npm run publish:static` from this directory and include the regenerated `index.html` and `built/` assets in the same change. The static portal serves those files directly. Make entry changes in `index.dev.html` before regenerating.
+
+**Related docs** [Portal README](../../README.md)
