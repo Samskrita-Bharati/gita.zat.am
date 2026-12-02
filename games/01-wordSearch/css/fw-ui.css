@@ -127,18 +127,18 @@
   height: auto !important;
   aspect-ratio: 1;
   container-type: inline-size;
-  overflow: hidden;
+  overflow: hidden; 
   border-radius: 12px;
-  margin: 0 auto;
+  margin: 0 auto; 
   padding: 4px;
   margin: 8px auto 0;
   box-sizing: border-box;
 }
 
 #fwGameShell .fw-board {
-  padding: 10px 12px 60px;
+  padding: 10px 12px 30px;
   border-radius: 16px;
-  min-width: 0;
+  min-width: 0; 
   
 }
 #fwGameShell #grid table {

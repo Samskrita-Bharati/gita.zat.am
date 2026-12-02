@@ -4,14 +4,14 @@ body {
 }
 
 .mangalam {
-  text-align: center;
+  text-align: center;  
 }
 
 #lead {
   text-align: center;
   padding-bottom: 0.5rem;
   font-size: 1.4em;
-  line-height: 1.5; 
+  line-height: 1.5;  
 }
 
 #statusMessage {
