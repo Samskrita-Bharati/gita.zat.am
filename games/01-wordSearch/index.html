@@ -797,19 +797,19 @@ window.closeScorePopup = closeScorePopup;
 
         const observe = new MutationObserver (() => {
           const label = document.querySelector(
-            "#root .score-breakdown > div:first-child > span"
+            ".score-breakdown > div:first-child > span"
           );
 
           if (label) {
-            label.textContent = "Words Found";
+            label.textContent = "Words Completed";
             observe.disconnect();
           }
         });
 
-        observe.observe(document.getElementById("root"),{
+        observe.observe(document.body, {
           childList: true, 
           subtree: true
-        })
+        });
          showScorePopup({
         title: `श्लोकः ${verse.ch}.${verse.vn}`,
         breakdown: breakdown,
@@ -932,7 +932,7 @@ window.closeScorePopup = closeScorePopup;
 
           $("#" + cellId + " .markers").append(
             $("<div class='marker'></div>").addClass(stringToCss[word]),
-          );
+          ); 
         };
 
         function isProperMatch(candidate, doNotMark) {
