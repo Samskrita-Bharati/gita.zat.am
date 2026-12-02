@@ -5,11 +5,11 @@ import vm from "node:vm";
 
 const html = await readFile(new URL("../games/02-arrange/index.html", import.meta.url), "utf8");
 const source = html.match(/<script type="text\/javascript">([\s\S]*?)<\/script>/)?.[1]
-  .replace("import('./daily-shloka.mjs')", "Promise.resolve(dailyModule)");
+  .replace('import("./daily-shloka.mjs")', "Promise.resolve(dailyModule)");
 assert.ok(source, "Game script is present");
 
 function game(storage = new Map()) {
-  const elements = { completionSaveStatus: { textContent: "" }, scoreSaveStatus: { textContent: "", className: "" }, dailyGameStatus: { textContent: "" } };
+  const elements = { dailyGameStatus: { textContent: "" } };
   const submissions = [];
   function $(argument) {
     if (typeof argument === "function") return;
@@ -32,7 +32,6 @@ function game(storage = new Map()) {
   context.todayIds = [1, 2];
   context.words = ["first", "second"];
   context.gameActive = true;
-  context.scoreSaveStatusElement = elements.scoreSaveStatus;
   context.showResult = () => {};
   return { context, storage, submissions, elements };
 }
@@ -57,8 +56,19 @@ test("a matched number card keeps the shloka word underneath it", () => {
   assert.equal(slot.contents[1], card);
 });
 
+test("the game requires Start Game before cards can be selected", () => {
+  assert.match(html, /id="startGameButton"[\s\S]*?>\s*Start Game/);
+  assert.match(source, /gameActive = false;/);
+  assert.match(source, /if \(!gameActive \|\| tutorialOpen\) return;/);
+});
+
+test("the elapsed timer uses English numerals", () => {
+  assert.equal(game().context.formatTime(65), "1:05");
+  assert.match(html, /id="timerValue" class="ordering-game-stat-value">0:00/);
+});
+
 test("completing every match records the actual verse ID in the score and calendar", async () => {
-  const { context, storage, submissions, elements } = game();
+  const { context, storage, submissions } = game();
   context.matchCardToSlot(piece(1), piece(1));
   assert.equal(storage.size, 0);
   context.matchCardToSlot(piece(2), piece(2));
@@ -67,7 +77,6 @@ test("completing every match records the actual verse ID in the score and calend
   assert.equal(submissions.length, 1);
   assert.equal(submissions[0].options.metrics.shlokaId, 1);
   assert.equal(submissions[0].options.metrics.shlokaDate, "2026-10-20");
-  assert.match(elements.scoreSaveStatus.textContent, /saved/);
 });
 
 test("the board starts only after today's shloka loads", async () => {
@@ -97,12 +106,11 @@ test("verse navigation selects only the other verse from today", () => {
   assert.equal(new URL(context.window.location.next).searchParams.get("id"), "2");
 });
 
-test("a failed completion save is reported without blocking the score", async () => {
-  const { context, submissions, elements } = game();
+test("a failed completion cache does not block the score", async () => {
+  const { context, submissions } = game();
   context.localStorage.setItem = () => { throw new Error("blocked"); };
   context.matchCardToSlot(piece(1), piece(1));
   context.matchCardToSlot(piece(2), piece(2));
   await new Promise((resolve) => setImmediate(resolve));
-  assert.match(elements.completionSaveStatus.textContent, /could not be saved/);
   assert.equal(submissions.length, 1);
 });

@@ -130,9 +130,10 @@ function createUpcomingNotice() {
 
 export function cleanShlokaText(value = "") {
   return value
-    .replace(/(?:॥|।{1,2})?\s*\d+\.\d+\s*(?:॥|।{1,2})?\s*$/u, "")
+    .replace(/(?:॥|।{1,2}|\|{1,2})?\s*[\d०-९]+[.\-][\d०-९]+\s*(?:॥|।{1,2}|\|{1,2})?\s*$/u, "")
     .trim();
 }
+
 let activeVerseAudio = null;
 
 function stopVerseAudio() {
@@ -191,11 +192,11 @@ function createVerseCard(verse, games) {
 
   const text = document.createElement("p");
   text.className = "today-verse-text";
-  text.textContent = cleanShlokaText(verse.txt).replace(/\n\s*\n/g, "\n");
+  text.textContent = verse.txt.trim().replace(/\n\s*\n/g, "\n");
 
   const transliteration = document.createElement("p");
   transliteration.className = "today-verse-transliteration";
-  transliteration.textContent = cleanShlokaText(verse.trans);
+  transliteration.textContent = verse.trans.trim();
 
   const copy = document.createElement("div");
   copy.className = "today-verse-copy";

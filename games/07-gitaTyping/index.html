@@ -50,6 +50,7 @@
 
       <p id="dailyChallengeNotice" class="zatam-game-instructions" hidden></p>
 
+<<<<<<< HEAD
       <div class="zatam-game-card typing-verse-bar">
         <strong id="reference">Today’s shloka</strong>
         <span id="typingDate"></span>
@@ -114,6 +115,35 @@
           </section>
         </aside>
       </div>
+=======
+      <section class="zatam-game-card typing-card" aria-label="Typing challenge">
+        <p id="info">
+          Type today’s shloka, matching uppercase and lowercase letters.
+          Each mistake costs 5 points. Finish to see your score and the English meaning.
+        </p>
+
+        <p id="reference"></p>
+        <p id="quote" lang="sa-Latn"></p>
+
+        <input
+          id="typedValue"
+          type="text"
+          aria-label="Type the highlighted word"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+
+        <div id="message" role="status"></div>
+        <p id="meaning"></p>
+
+        <div class="zatam-game-actions">
+          <button id="start" type="button" class="zatam-game-btn zatam-game-btn-primary">
+            Start Game
+          </button>
+        </div>
+      </section>
+>>>>>>> 6d4ed9c2311af77f33a2f4124010b601dc755283
     </main>
     <script>
       // Old offline caches contain an unauthenticated game page.
