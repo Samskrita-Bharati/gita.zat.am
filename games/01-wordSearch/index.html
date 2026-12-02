@@ -5,7 +5,6 @@
     <link rel="icon" type="image/png" href="../assets/bp26c.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <link rel="stylesheet" href="./css/find.css" />
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
@@ -42,7 +41,7 @@
       <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
-        words from today's story hidden in this letter grid. Find them!
+        words from today's shloka hidden in this letter grid. Find them!
         <br />
         <!-- <span id="lead2"></span> -->
       </div>
@@ -352,6 +351,7 @@ window.closeScorePopup = closeScorePopup;
       var isGameFinished = false;
       let penalties = 0;
       let startedAt = 0;
+      let pausedAt = null;
       const usedHints = new Set();
       const foundTargets = new Set();
       let scoreInterval = null;
@@ -374,7 +374,11 @@ window.closeScorePopup = closeScorePopup;
         levelName: level.name,
       })
       function elapsedSeconds() {
+        if (pausedAt !== null){
+            return Math.floor((pausedAt - startedAt) /1000)
+        }else{
         return Math.floor((performance.now() - startedAt) / 1000);
+        }
       }
 
       function currentScore(seconds = elapsedSeconds()) {
@@ -390,11 +394,14 @@ window.closeScorePopup = closeScorePopup;
         const seconds = hasStarted ? elapsedSeconds() : 0;
         
         const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+       
         document.getElementById("elapsedTime").textContent = clock;
         document.getElementById("runPoints").textContent = currentScore();
       
       document.getElementById("speedBonus").textContent = 
       `+${speedBonusNow(seconds)}`;
+
+
       }
 
       function updateHints() {
@@ -459,8 +466,19 @@ window.closeScorePopup = closeScorePopup;
       const tutorial = document.getElementById("help-dialog");
 
       document.getElementById("fwInstructions").addEventListener("click", () => {
-        tutorial.showModal();
-      })
+        if(hasStarted && !isGameFinished && pausedAt === null){
+          pausedAt = performance.now();
+      }
+    tutorial.showModal();
+    
+  });
+  
+  tutorial.addEventListener("close", () => {
+    if (pausedAt !== null){
+      startedAt += performance.now() - pausedAt;
+      pausedAt = null;
+    }
+  })
 
       function populateWlist(fildat) {
 
@@ -776,9 +794,26 @@ window.closeScorePopup = closeScorePopup;
               console.error("Word Search score submission failed:", error);
               // liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
             }
+
+        const observe = new MutationObserver (() => {
+          const label = document.querySelector(
+            "#root .score-breakdown > div:first-child > span"
+          );
+
+          if (label) {
+            label.textContent = "Words Found";
+            observe.disconnect();
+          }
+        });
+
+        observe.observe(document.getElementById("root"),{
+          childList: true, 
+          subtree: true
+        })
          showScorePopup({
         title: `श्लोकः ${verse.ch}.${verse.vn}`,
         breakdown: breakdown,
+        
         bestScore: bestScore[shlokaKey],
         leaderboard: `Leaderboard score saved: ${scoreBoard}/100`,
         submittingScore: false,
