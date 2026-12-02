@@ -320,12 +320,14 @@ window.addEventListener("pageshow", updateTime);
 try {
   const { loadChallengeSource } = await import("./shloka-source.js");
   source = await loadChallengeSource();
+  $("shlokaTitle").textContent=
+    `Shloka ${source.verse.ch}.${source.verse.vn}`;
   makePuzzle(source.text, source.previous, source.next); // Validate before offering a timed round.
   $("start").disabled = false;
   $("start").textContent = "Start Game";
   say("Ready. Your 60 seconds begin when you press Start Game.");
 } catch (error) {
-  $("start").textContent = "Shloka unavailable";
+  $("start").textContent = "Shloka unavailable"; 
   say(
     error.message ||
       "Unable to load a playable shloka. Reopen the game from the shloka page.",
