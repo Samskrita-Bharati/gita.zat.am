@@ -81,7 +81,7 @@ function localDateKey(date) {
 }
 
 function verseLabel(verse) {
-  return `Chapter ${verse.ch}, Shloka ${verse.vn}`;
+  return `Shloka ${verse.ch}.${verse.vn}`;
 }
 
 function getTypingVerse(verse, typing) {
