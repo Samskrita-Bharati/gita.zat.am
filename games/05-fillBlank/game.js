@@ -320,6 +320,8 @@ window.addEventListener("pageshow", updateTime);
 try {
   const { loadChallengeSource } = await import("./shloka-source.js");
   source = await loadChallengeSource();
+  $("shlokaTitle").textContent=
+    `Shloka ${source.verse.ch}.${source.verse.vn}`;
   makePuzzle(source.text, source.previous, source.next); // Validate before offering a timed round.
   $("start").disabled = false;
   $("start").textContent = "Start Game";

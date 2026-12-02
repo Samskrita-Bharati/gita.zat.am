@@ -17,7 +17,7 @@ function localDayIndex(date) {
     SCHEDULE_START.month - 1,
     SCHEDULE_START.day,
   );
-  return Math.floor((current - start) / 86400000);
+  return Math.floor((current - start) / 86400000); 
 }
 
 function requestedDate(search) {
