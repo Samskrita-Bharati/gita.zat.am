@@ -248,6 +248,50 @@ input.addEventListener("input", (event) => {
 
 const bestTypingScores = new Map();
 
+function addTypingMistakeRow(mistakeCount, deduction) {
+  let timeout;
+
+  function insertRow() {
+    const totalRow = document.querySelector(
+      ".result-card .score-breakdown > .score-total",
+    );
+
+    if (!totalRow) return false;
+
+    let row = totalRow.parentElement.querySelector("[data-typing-mistake-row]");
+
+    if (!row) {
+      row = document.createElement("div");
+      row.dataset.typingMistakeRow = "";
+
+      const label = document.createElement("span");
+      const points = document.createElement("b");
+
+      row.append(label, points);
+      totalRow.before(row);
+    }
+
+    row.firstElementChild.textContent = `Typing mistakes (${mistakeCount})`;
+    row.lastElementChild.textContent = deduction > 0 ? `−${deduction}` : "0";
+    row.lastElementChild.classList.toggle("penalty", deduction > 0);
+
+    return true;
+  }
+
+  if (insertRow()) return;
+
+  // The shared popup renders asynchronously.
+  const observer = new MutationObserver(() => {
+    if (insertRow()) {
+      observer.disconnect();
+      clearTimeout(timeout);
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  timeout = setTimeout(() => observer.disconnect(), 5000);
+}
+
 async function finishRound() {
   playing = false;
   clearInterval(typingTimer);
@@ -322,7 +366,7 @@ async function finishRound() {
       stars: score >= 90 ? 3 : score >= 70 ? 2 : score > 0 ? 1 : 0,
     },
     bestScore,
-    leaderboard: `Mistakes: ${mistakes} (−${penalty}) · ${saveStatus}`,
+    leaderboard: saveStatus,
     submittingScore: false,
     onReplay: () => {
       closeScorePopup();
@@ -336,4 +380,5 @@ async function finishRound() {
       window.location.assign("../../");
     },
   });
+  addTypingMistakeRow(mistakes, penalty);
 }
