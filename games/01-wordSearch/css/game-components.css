@@ -114,7 +114,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
   align-items: start;
   gap: 12px;
-}
+} 
 
 #fwGameShell .fw-board {
   background: white;
@@ -287,10 +287,6 @@
   margin: 0;
 }
 
-.zatam-game-shell .timer-copy span { 
-  margin: 0 0 0 auto; 
-  font-size: .78rem; 
-}
 
 .zatam-game-shell .timer-ring {
    display: none; 
@@ -340,27 +336,24 @@
 } 
 
 .zatam-game-shell .strands-score-panel {
- background: #ffffff;
-  color: #09264a;
-  border: 1px solid #eadfce;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
-  display: block;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
+  color: #09264a;
+  background: #ffffff;
+  border: 1px solid #eadfce;
+  border-radius: 16px;
   padding: 12px;
   margin: 0;
-  min-width: 0;
-  box-sizing: border-box;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
 }
 
 .zatam-game-shell .strands-score-panel h2 {
   color: #09264a;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 650;
   line-height: normal;
   padding: 0;
   margin: 0 0 8px;
@@ -370,39 +363,51 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  padding: 0;
   margin: 0;
+  padding: 0;
 }
 
 .zatam-game-shell .strands-score-list > div {
+  min-width: 0;
   background: #fffaf2;
-  color: #09264a;
   border: 1px solid #eadfce;
   border-radius: 9px;
-  box-shadow: none;
   padding: 6px 8px;
   margin: 0;
-  min-width: 0;
-  box-sizing: border-box;
 }
 
-.zatam-game-shell .strands-score-list dt {
+.zatam-game-shell .timer-copy span{
+  margin: 0 0 0 auto;
+  font-size: .78rem;
+  font-weight: 400;
   color: #687789;
+  line-height: 18.72px;
+}
+
+.zatam-game-shell .timer-copy span b{
   font-family: Arial, Helvetica, sans-serif;
-  font-size: .7rem;
+  font-size: 12.48px;
   font-weight: 700;
-  line-height: 1.5;
-  padding: 0;
+  color: rgb(241, 105, 69);
+  line-height: 18.72px;
+  margin: 0px;
+  padding: 0px;
+}
+.zatam-game-shell .strands-score-list dt {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11.2px;
+  font-weight: 700;
+  line-height: 16.8px;
+  color: #687789;
   margin: 0 0 5px;
 }
 
 .zatam-game-shell .strands-score-list dd {
-  color: #09264a;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 1.1rem;
+  font-size: 17.6px;
   font-weight: 800;
-  line-height: 1.5;
-  padding: 0;
+  line-height: 26.4px;
+  color: #09264a;
   margin: 0;
 }
 

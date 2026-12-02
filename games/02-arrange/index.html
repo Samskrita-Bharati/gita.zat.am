@@ -37,9 +37,6 @@
       var scoreElement;
       var timerElement;
       var matchesElement;
-      var resultScoreElement;
-      var resultDetailsElement;
-      var scoreSaveStatusElement;
       var selectedCard = null;
       var gameActive = false;
       var hasStarted = false;
@@ -74,15 +71,11 @@
         }
       }
 
-      function devanagari(value) {
-        return Sanscript.t(String(value), "iast", "devanagari");
-      }
-
       function formatTime(totalSeconds) {
         var minutes = Math.floor(totalSeconds / 60);
         var seconds = String(totalSeconds % 60).padStart(2, "0");
 
-        return devanagari(minutes) + ":" + devanagari(seconds);
+        return String(minutes) + ":" + seconds;
       }
 
       function calculateScore() {
@@ -99,6 +92,34 @@
         if (timerElement) timerElement.textContent = formatTime(elapsedSeconds);
         if (matchesElement)
           matchesElement.textContent = correctCards + " / " + words.length;
+      }
+
+      function setBoardReadyToStart(ready) {
+        var board = document.getElementById("content");
+        var startButton = document.getElementById("startGameButton");
+
+        if (board) {
+          board.classList.toggle("ordering-game-board-disabled", !ready);
+          board.setAttribute("aria-disabled", String(!ready));
+        }
+        if (startButton) {
+          startButton.disabled = ready;
+          startButton.textContent = ready ? "Game in progress" : "Start Game";
+        }
+      }
+
+      function startGame() {
+        if (!dailyVerse || !words.length || gameActive || tutorialOpen) return;
+
+        gameActive = true;
+        hasStarted = false;
+        if (window.orderingGameScore)
+          window.orderingGameScore.start(dailyVerse);
+        setBoardReadyToStart(true);
+        updateGameHint("Your timer starts with your first move.");
+
+        var firstCard = document.querySelector("#cardPile > div");
+        if (firstCard) firstCard.focus();
       }
 
       function startTimer() {
@@ -138,35 +159,35 @@
         if (firstCard) firstCard.focus();
       }
 
-      function showResult(finalScore) {
+      function showResult(finalScore, leaderboard, submittingScore) {
         const breakdown = {
           wordPoints: 0,
-          completionPoints: 100,
+          completionPoints: finalScore,
           speedBonus: 0,
           hintPenalty: 0,
           total: finalScore,
           elapsedSeconds: elapsedSeconds,
           hintsUsed: 0,
-          stars: 3,
+          stars: finalScore >= 80 ? 3 : finalScore >= 50 ? 2 : 1,
         };
 
         showScorePopup({
-          title: `श्लोकः ${dailyVerse.ch}.${dailyVerse.vn}`,
+          title: `Shloka ${dailyVerse.ch}.${dailyVerse.vn}`,
           breakdown: breakdown,
           bestScore: finalScore,
-          leaderboard: `Leaderboard score saved: ${finalScore}/100`,
-          submittingScore: false,
+          leaderboard: leaderboard,
+          submittingScore: submittingScore,
           onReplay: () => window.location.reload(),
           onViewLeaderboard: () =>
             window.location.assign("../../leaderboard/index.html"),
-          onBack: () => window.location.assign("../../"),
+          onBack: () =>
+            window.location.assign(new URL("../../", window.location.href)),
         });
       }
+
       async function saveCompletedScore(finalScore) {
         if (!window.orderingGameScore) {
-          scoreSaveStatusElement.textContent =
-            "Game complete! Sign in to save future scores to the leaderboard.";
-          return;
+          return "Local score saved. Sign in before playing to submit leaderboard scores.";
         }
 
         try {
@@ -184,29 +205,17 @@
           });
 
           if (result.ok) {
-            scoreSaveStatusElement.className =
-              "zatam-game-status zatam-game-status-success";
-            scoreSaveStatusElement.textContent =
-              "Score saved to the leaderboard ✓";
+            return `Leaderboard score saved: ${finalScore}/100.`;
           } else if (result.reason === "not-signed-in") {
-            scoreSaveStatusElement.textContent =
-              "Game complete! Sign in to save future scores to the leaderboard.";
+            return "Local score saved. Sign in before playing to submit leaderboard scores.";
           } else if (result.reason === "already-submitted") {
-            scoreSaveStatusElement.className =
-              "zatam-game-status zatam-game-status-success";
-            scoreSaveStatusElement.textContent = "Score already saved ✓";
+            return "Local score saved. This run was already submitted.";
           } else {
-            scoreSaveStatusElement.className =
-              "zatam-game-status zatam-game-status-error";
-            scoreSaveStatusElement.textContent =
-              "Game complete, but the score could not be saved.";
+            return "Local score saved. Leaderboard submission could not be confirmed.";
           }
         } catch (error) {
           console.error("[018-as] Score submission failed:", error);
-          scoreSaveStatusElement.className =
-            "zatam-game-status zatam-game-status-error";
-          scoreSaveStatusElement.textContent =
-            "Game complete, but the leaderboard score could not be saved.";
+          return "Local score saved. Leaderboard submission could not be confirmed.";
         }
       }
 
@@ -266,7 +275,7 @@
       }
 
       function selectCard(card) {
-        if (tutorialOpen) return;
+        if (!gameActive || tutorialOpen) return;
         startTimer();
         if (card.hasClass("correct")) return;
 
@@ -289,7 +298,7 @@
       }
 
       function selectSlot(slot) {
-        if (tutorialOpen) return;
+        if (!gameActive || tutorialOpen) return;
         if (slot.data("matched")) return;
 
         if (!selectedCard) {
@@ -310,11 +319,8 @@
         scoreElement = document.getElementById("scoreValue");
         timerElement = document.getElementById("timerValue");
         matchesElement = document.getElementById("matchesValue");
-        resultScoreElement = document.getElementById("resultScore");
-        resultDetailsElement = document.getElementById("resultDetails");
-        scoreSaveStatusElement = document.getElementById("scoreSaveStatus");
         stopTimer();
-        gameActive = true;
+        gameActive = false;
         hasStarted = false;
         elapsedSeconds = 0;
         wrongMatches = 0;
@@ -322,12 +328,6 @@
         updateVerseProgress();
         updateStats();
         updateGameHint("");
-        // Hide the success message
-        $("#successMessage").hide();
-        $("#successMessage").css({
-          opacity: 0,
-        });
-
         // Reset the game
         correctCards = 0;
         updateStats();
@@ -415,6 +415,7 @@
             });
         }
         shuffle();
+        setBoardReadyToStart(false);
         showTutorial();
       }
 
@@ -459,20 +460,18 @@
           stopTimer();
           var finalScore = calculateScore();
           updateStats();
-          showResult(finalScore);
+          showResult(finalScore, "Submitting leaderboard score…", true);
           try {
             localStorage.setItem(
               "gita.calendar.completed.v1." + dailyDate + "." + dailyVerse.id,
               "1",
             );
-            document.getElementById("completionSaveStatus").textContent =
-              "✓ Shloka marked complete in this browser.";
           } catch (error) {
-            document.getElementById("completionSaveStatus").textContent =
-              "Your calendar tick could not be saved in this browser.";
             console.warn("[018-as] Completion mark could not be saved:", error);
           }
-          void saveCompletedScore(finalScore);
+          void saveCompletedScore(finalScore).then(function (leaderboard) {
+            showResult(finalScore, leaderboard, false);
+          });
           updateGameHint("Verse complete!");
         }
       }
@@ -483,86 +482,87 @@
     <div id="navbar-mount"></div>
 
     <main class="zatam-game-shell ordering-game-shell">
-      <header class="zatam-game-header ordering-game-header">
-        <p class="mangalam">॥ श्रीः ॥</p>
-        <span class="zatam-game-eyebrow">क्रमक्रीडा</span>
-
-        <p class="ordering-game-english-name">Arrange the Shloka</p>
-        <p class="zatam-game-subtitle">
-          Arrange today’s shloka in its proper order. Select a number, then
-          select the matching part.
-        </p>
+      <header class="ordering-theme-banner">
+        <div>
+          <span class="ordering-theme-eyebrow">क्रमक्रीडा · ARRANGE</span>
+          <h1>Arrange</h1>
+          <p>Put each part of today’s shloka back in its proper order.</p>
+        </div>
+        <button
+          class="ordering-help-button"
+          type="button"
+          onclick="showTutorial()"
+          aria-label="How to play"
+        >
+          ?
+        </button>
       </header>
 
-      <p id="dailyGameStatus" class="ordering-selection-status" role="status">
-        Loading today’s shloka…
-      </p>
-      <p
-        id="gameHint"
-        class="ordering-selection-status"
-        role="status"
-        aria-live="polite"
-      ></p>
+      <div class="ordering-game-grid">
+        <section class="ordering-board-card">
+          <div class="ordering-status-line">
+            <div>
+              <small>CURRENT MESSAGE</small>
+              <strong id="dailyGameStatus" role="status"
+                >Loading today’s shloka…</strong
+              >
+            </div>
+            <span id="gameHint" role="status" aria-live="polite"></span>
+          </div>
 
-      <section
-        class="zatam-game-stats ordering-game-stats"
-        aria-label="Game progress"
-      >
-        <div class="zatam-game-stat zatam-game-score">
-          <span class="zatam-game-stat-label">Score</span>
-          <span id="scoreValue" class="zatam-game-stat-value">100</span>
-        </div>
-        <div class="zatam-game-stat">
-          <span class="zatam-game-stat-label">Current shloka</span>
-          <span id="verseProgress" class="zatam-game-stat-value">—</span>
-        </div>
-        <div class="zatam-game-stat">
-          <span class="zatam-game-stat-label">Time</span>
-          <span id="timerValue" class="zatam-game-stat-value">०:००</span>
-        </div>
-        <div class="zatam-game-stat">
-          <span class="zatam-game-stat-label">Matches</span>
-          <span id="matchesValue" class="zatam-game-stat-value">0 / 0</span>
-        </div>
-      </section>
+          <div class="ordering-start-action">
+            <button
+              id="startGameButton"
+              class="zatam-game-btn zatam-game-btn-primary"
+              type="button"
+              onclick="startGame()"
+            >
+              Start Game
+            </button>
+          </div>
 
-      <section
-        id="content"
-        class="zatam-game-play-area ordering-game-board"
-        aria-label="Subhāṣita ordering game"
-      >
-        <div id="cardPile" aria-label="Number cards"></div>
-        <div id="cardSlots" aria-label="Saying slots"></div>
-      </section>
+          <section
+            id="content"
+            class="zatam-game-play-area ordering-game-board"
+            aria-label="Subhāṣita ordering game"
+          >
+            <div id="cardPile" aria-label="Number cards"></div>
+            <div id="cardSlots" aria-label="Saying slots"></div>
+          </section>
+        </section>
 
-      <section
-        id="successMessage"
-        class="ordering-result"
-        role="status"
-        aria-live="polite"
-      >
-        <h2>उत्तमम् ! uttamam :)</h2>
-        <div id="resultScore" class="zatam-game-result-score">100 / 100</div>
-        <p id="resultDetails" class="zatam-game-result-message"></p>
-        <p
-          id="completionSaveStatus"
-          class="zatam-game-status"
-          role="status"
-        ></p>
-        <p
-          id="scoreSaveStatus"
-          class="zatam-game-status zatam-game-status-info"
-        >
-          Checking leaderboard...
-        </p>
-        <button
-          class="zatam-game-btn zatam-game-btn-primary"
-          type="button"
-          onclick="init()"
-        >
-          पुनः (punaH) Again
-        </button>
-      </section>
+        <aside class="ordering-sidebar" aria-label="Game progress">
+          <section class="ordering-progress-card">
+            <h2>Your progress</h2>
+            <div class="ordering-game-stats">
+              <div class="ordering-game-stat ordering-game-score">
+                <span class="ordering-game-stat-label">Timer</span>
+                <span id="scoreValue" class="ordering-game-stat-value"
+                  >100</span
+                >
+              </div>
+              <div class="ordering-game-stat">
+                <span class="ordering-game-stat-label">Shloka</span>
+                <span id="verseProgress" class="ordering-game-stat-value"
+                  >—</span
+                >
+              </div>
+              <div class="ordering-game-stat">
+                <span class="ordering-game-stat-label">Elapsed time</span>
+                <span id="timerValue" class="ordering-game-stat-value"
+                  >0:00</span
+                >
+              </div>
+              <div class="ordering-game-stat">
+                <span class="ordering-game-stat-label">Matched</span>
+                <span id="matchesValue" class="ordering-game-stat-value"
+                  >0 / 0</span
+                >
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
 
       <section
         id="howToPlayModal"
@@ -623,12 +623,16 @@
       import "../04-suutram/share-bridge.js";
       window.showScorePopup = showScorePopup;
       window.closeScorePopup = closeScorePopup;
-      initGameScore({
-        gameId: "018-as",
-        gameName: "सुभाषितम्",
-      });
-
       window.orderingGameScore = {
+        start: function (verse) {
+          initGameScore({
+            gameId: "018-as",
+            gameName: "Arrange सुभाषितम्",
+            levelId: String(verse.id),
+            levelName: `Shloka ${verse.ch}.${verse.vn}`,
+          });
+          resetGameScore();
+        },
         reset: resetGameScore,
         submit: submitGameScore,
       };

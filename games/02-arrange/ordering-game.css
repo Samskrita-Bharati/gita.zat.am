@@ -1,171 +1,149 @@
-/* Verse ordering game layout and board presentation. */
-
-/* Shared presentation for Zat.am's verse-ordering games. */
+/* Arrange follows Suutram's compact cream, navy, and gold game shell. */
 
 body.zatam-themed-game.zatam-ordering-game {
   margin: 0;
+  min-height: 100vh;
+  background: var(--cream);
   color: var(--text);
-  font-family: var(--zatam-font);
+  font-family: Arial, Helvetica, sans-serif;
   line-height: 1.5;
 }
 
 .ordering-game-shell {
-  width: min(calc(100% - 1.5rem), 1100px);
-  padding-top: 1.5rem;
+  width: min(940px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 14px 0 40px;
 }
 
-.ordering-game-header {
-  margin-bottom: 1.25rem;
-}
-
-.ordering-game-english-name {
-  margin: -0.35rem 0 0.45rem;
-  color: var(--navy);
-  font-size: var(--font-size-lg);
-  font-weight: 800;
-  letter-spacing: 0.03em;
-}
-
-.ordering-game-header .mangalam {
-  margin: 0 0 0.35rem;
-  color: var(--accent-coral);
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-.ordering-tutorial-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgb(21 52 74 / 62%);
-  backdrop-filter: blur(6px);
-}
-
-.ordering-tutorial-backdrop[hidden] {
-  display: none;
-}
-
-.ordering-tutorial-card {
-  width: min(100%, 35rem);
-  padding: clamp(1.25rem, 4vw, 2rem);
-  color: var(--text);
+.ordering-theme-banner,
+.ordering-board-card,
+.ordering-progress-card {
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1.875rem 5.625rem rgb(16 42 59 / 30%);
-  text-align: center;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
-.ordering-tutorial-eyebrow {
-  margin: 0;
-  color: var(--accent-blue);
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.ordering-tutorial-card h2 {
-  margin: 0.25rem 0 1rem;
-  color: var(--navy-dark);
-  font-size: clamp(1.75rem, 5vw, 2.4rem);
-}
-
-.ordering-tutorial-steps {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-.ordering-tutorial-steps li {
-  display: grid;
-  grid-template-columns: 2rem 1fr;
-  gap: 0.7rem;
+.ordering-theme-banner {
+  display: flex;
   align-items: center;
-  padding: 0.7rem 0.8rem;
-  background: var(--cream-dark);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
 }
 
-.ordering-tutorial-steps span {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  color: var(--white);
-  background: var(--accent-blue);
-  border-radius: 50%;
+.ordering-theme-eyebrow {
+  display: block;
+  color: var(--accent-coral);
+  font-size: 0.7rem;
   font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
-.ordering-tutorial-steps p,
-.ordering-tutorial-note {
-  margin: 0;
+.ordering-theme-banner h1 {
+  margin: 2px 0 0;
+  color: var(--navy-dark);
+  font: 700 clamp(1.4rem, 3vw, 1.85rem)/1.2 Georgia, "Times New Roman", serif;
 }
 
-.ordering-tutorial-note {
-  margin-top: 1rem;
+.ordering-theme-banner p {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.ordering-tutorial-start {
-  min-width: 7.5rem;
-  margin-top: 1rem;
+.ordering-help-button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #b9d5e4;
+  border-radius: 50%;
+  background: #eaf4fa;
+  color: #234c66;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.ordering-game-stats {
-  width: min(100%, 58rem);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 1.1rem;
-  margin-bottom: 0.85rem;
-  margin-inline: auto;
+.ordering-game-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
+  gap: 12px;
+  align-items: start;
 }
 
-.ordering-game-stat-note {
+.ordering-board-card {
+  min-width: 0;
+  padding: 12px;
+}
+
+.ordering-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.ordering-status-line small,
+.ordering-status-line strong {
   display: block;
-  margin-top: 0.35rem;
+}
+
+.ordering-status-line small {
   color: var(--muted);
-  font-size: 0.76rem;
-  line-height: 1.35;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
-.ordering-game-stats .zatam-game-stat {
-  padding: 0.85rem 0.75rem;
+.ordering-status-line strong {
+  color: var(--navy-dark);
+  font-size: 0.94rem;
 }
 
-.ordering-game-stats .zatam-game-stat-value {
-  font-size: 1.2rem;
+.ordering-status-line > span {
+  max-width: 48%;
+  color: #276f98;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: right;
 }
 
-#verseProgress {
-  white-space: nowrap;
+.ordering-status-line > span:empty {
+  display: none;
 }
 
-.zatam-ordering-game .ordering-game-shell > .zatam-game-actions {
-  margin-top: 0;
-  margin-bottom: 1rem;
+.ordering-start-action {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0;
 }
 
-.zatam-ordering-game .ordering-game-shell > .zatam-game-actions .zatam-game-btn {
-  min-height: var(--control-height-sm);
+.ordering-start-action .zatam-game-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+.zatam-ordering-game .ordering-game-board-disabled {
+  opacity: 0.58;
+  pointer-events: none;
 }
 
 .zatam-ordering-game #content.ordering-game-board {
   display: grid;
-  grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.3fr);
-  gap: clamp(0.85rem, 2.5vw, 1.35rem);
-  align-items: start;
+  grid-template-columns: minmax(155px, 0.7fr) minmax(0, 1.3fr);
+  gap: 12px;
   width: 100%;
-  margin: 1.25rem 0 0;
-  padding: clamp(0.8rem, 2vw, 1.25rem);
+  margin: 0;
+  padding: 0;
   text-align: left;
   user-select: none;
 }
@@ -173,18 +151,15 @@ body.zatam-themed-game.zatam-ordering-game {
 .zatam-ordering-game #cardPile,
 .zatam-ordering-game #cardSlots {
   display: grid;
-  gap: 0.55rem;
   align-content: start;
-  width: auto;
-  min-height: 0;
-  height: auto;
+  gap: 7px;
+  min-width: 0;
+  min-height: 100%;
   margin: 0;
-  padding: 0.8rem;
-  float: none;
-  background: var(--cream-dark);
+  padding: 10px;
+  background: var(--cream);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: none;
+  border-radius: 10px;
 }
 
 .zatam-ordering-game #cardPile {
@@ -198,42 +173,34 @@ body.zatam-themed-game.zatam-ordering-game {
 .zatam-ordering-game #cardPile::before,
 .zatam-ordering-game #cardSlots::before {
   grid-column: 1 / -1;
-  padding-bottom: 0.25rem;
+  padding-bottom: 2px;
   color: var(--navy-dark);
-  font-size: var(--font-size-base);
+  font-size: 0.73rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.zatam-ordering-game #cardPile::before {
-  content: "Number cards";
-}
-
-.zatam-ordering-game #cardSlots::before {
-  content: "Shloka parts";
-}
+.zatam-ordering-game #cardPile::before { content: "Number cards"; }
+.zatam-ordering-game #cardSlots::before { content: "Shloka parts"; }
 
 .zatam-ordering-game #cardPile > div,
 .zatam-ordering-game #cardSlots > div {
   display: grid;
   place-items: center;
-  min-height: 4.25rem;
-  width: auto;
-  height: auto;
+  min-width: 0;
+  min-height: 54px;
   margin: 0;
-  padding: 0.75rem;
-  float: none;
+  padding: 8px;
   color: var(--navy-dark);
   background: var(--white);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-  font-family: var(--zatam-font);
-  font-size: 0.96rem;
-  line-height: 1.45;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 2px 4px rgb(16 42 59 / 7%);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.35;
   text-align: center;
-  text-shadow: none;
   touch-action: manipulation;
   overflow-wrap: anywhere;
 }
@@ -245,41 +212,35 @@ body.zatam-themed-game.zatam-ordering-game {
   cursor: grab;
 }
 
-.zatam-ordering-game #cardPile > div:active {
-  cursor: grabbing;
-}
+.zatam-ordering-game #cardPile > div:active { cursor: grabbing; }
 
 .zatam-ordering-game #cardPile > div.selected {
-  background: var(--accent-blue);
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgb(246 178 59 / 30%);
+  background: #276f98;
+  border-color: #276f98;
+  box-shadow: 0 0 0 3px rgb(185 213 228 / 75%);
 }
 
-.zatam-ordering-game #cardSlots > div {
-  border-style: dashed;
-  border-color: var(--border);
-}
+.zatam-ordering-game #cardSlots > div { border-style: dashed; }
 
 .zatam-ordering-game #cardSlots > div.hovered {
-  background: var(--cream-dark);
-  border-color: var(--gold);
+  background: #eaf4fa;
+  border-color: #8bb5ca;
 }
 
 .zatam-ordering-game #cardSlots > div[aria-disabled="true"] {
   border-style: solid;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .zatam-ordering-game #cardPile > div.correct {
   color: var(--navy-dark);
   background: var(--gold);
   border-color: var(--gold);
-  text-shadow: none;
 }
 
 .zatam-ordering-game #cardSlots > div.matched {
   position: relative;
-  padding: 1.8rem 0.75rem 0.75rem;
+  padding-top: 28px;
   border-style: solid;
   border-color: var(--gold);
   background: var(--white);
@@ -295,150 +256,172 @@ body.zatam-themed-game.zatam-ordering-game {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 0.2rem 0.4rem;
+  padding: 4px 7px;
   color: var(--navy-dark);
-  background: rgb(246 178 59 / 30%);
-  border: 1.5px solid var(--gold);
-  border-radius: calc(var(--radius-sm) - 0.15rem);
+  background: rgb(246 178 59 / 25%);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
   box-shadow: none;
-  font-family: var(--zatam-font);
-  font-size: 0.85rem;
-  line-height: 1.45;
-  text-align: center;
-  text-shadow: none;
+  font-size: 0.8rem;
   pointer-events: none;
 }
 
-.zatam-ordering-game #cardPile > div.ui-draggable-dragging {
-  z-index: 2;
-  box-shadow: var(--shadow-lg);
+.ordering-sidebar {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
 }
 
-.zatam-ordering-game #successMessage.ordering-result {
-  position: static;
-  width: min(100%, 700px);
-  height: auto;
-  margin: 1.5rem auto 0;
-  padding: 1.25rem;
-  background: var(--success-soft);
-  border: 1px solid var(--border);
-  border-top: 5px solid var(--gold);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  color: var(--success);
-  text-align: center;
+.ordering-progress-card {
+  padding: 12px;
 }
 
-.zatam-ordering-game #successMessage.ordering-result h2 {
-  margin: 0;
+.ordering-progress-card h2 {
+  margin: 0 0 8px;
   color: var(--navy-dark);
-  font-size: 1.35rem;
+  font-size: 1.05rem;
 }
 
-.zatam-ordering-game #successMessage.ordering-result .completion-reference {
-  margin: 0.85rem 0 0;
-  color: var(--text);
-  line-height: 1.65;
+.ordering-game-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.zatam-ordering-game #successMessage.ordering-result .zatam-game-btn {
-  margin-top: 1rem;
+.ordering-game-stat {
+  min-width: 0;
+  padding: 8px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 9px;
 }
 
-.ordering-selection-status {
-  margin: 0 auto 1rem;
+.ordering-game-stat-label {
+  display: block;
+  margin-bottom: 4px;
   color: var(--muted);
-  font-size: var(--font-size-lg);
-  line-height: 1.45;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ordering-game-stat-value {
+  display: block;
+  color: var(--navy-dark);
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ordering-game-score .ordering-game-stat-value { color: #276f98; }
+
+.ordering-tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(8 34 58 / 50%);
+  backdrop-filter: blur(5px);
+}
+
+.ordering-tutorial-backdrop[hidden] { display: none; }
+
+.ordering-tutorial-card {
+  width: min(100%, 35rem);
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
   text-align: center;
 }
 
-.ordering-selection-status:empty {
-  display: none;
+.ordering-tutorial-eyebrow {
+  margin: 0;
+  color: var(--accent-coral);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
-.ordering-footer {
-  margin: 1.5rem 0 0;
+.ordering-tutorial-card h2 {
+  margin: 3px 0 14px;
+  color: var(--navy-dark);
+  font: 700 1.6rem Georgia, "Times New Roman", serif;
+}
+
+.ordering-tutorial-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.ordering-tutorial-steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 9px;
+  align-items: center;
+  padding: 8px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.ordering-tutorial-steps span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--white);
+  background: var(--navy);
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.ordering-tutorial-steps p,
+.ordering-tutorial-note { margin: 0; }
+
+.ordering-tutorial-note {
+  margin-top: 12px;
   color: var(--muted);
   font-size: 0.85rem;
-  line-height: 1.55;
+}
+
+.ordering-tutorial-start { min-width: 120px; margin-top: 14px; border-radius: 9px; }
+
+.ordering-footer {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
   text-align: center;
 }
 
-.ordering-footer a {
-  color: var(--navy);
+@media (max-width: 700px) {
+  .ordering-game-shell { width: calc(100% - 20px); padding-top: 10px; }
+  .ordering-game-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ordering-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 760px) {
-  .ordering-game-shell {
-    padding-top: 1rem;
-  }
-
-  .ordering-game-header {
-    margin-bottom: 0.9rem;
-  }
-
-  .ordering-game-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.7rem;
-  }
-
-  .zatam-ordering-game #content.ordering-game-board {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0.7rem;
-  }
-
-  .zatam-ordering-game #cardPile,
-  .zatam-ordering-game #cardSlots {
-    min-height: 0;
-  }
+@media (max-width: 560px) {
+  .ordering-theme-banner { align-items: flex-start; }
+  .ordering-theme-banner h1 { font-size: 1.45rem; }
+  .ordering-theme-banner p { font-size: 0.82rem; }
+  .ordering-status-line { align-items: flex-start; flex-direction: column; }
+  .ordering-status-line > span { max-width: 100%; text-align: left; }
+  .zatam-ordering-game #content.ordering-game-board { grid-template-columns: minmax(0, 1fr); }
+  .ordering-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 600px) {
-  .zatam-ordering-game #cardPile {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .zatam-ordering-game #cardPile > div {
-    min-height: 3.35rem;
-    padding: 0.55rem 0.25rem;
-    font-size: var(--font-size-body);
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 760px) and (min-height: 600px) and (pointer: coarse) {
-  .zatam-ordering-game #cardPile {
-    position: sticky;
-    top: 0.65rem;
-    z-index: 1;
-    box-shadow: var(--shadow-md);
-  }
-}
-
-@media (max-width: 430px) {
-  .ordering-game-shell {
-    width: min(calc(100% - 1rem), 1100px);
-  }
-
-  .zatam-ordering-game #cardSlots {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0.65rem;
-  }
-
+@media (max-width: 380px) {
+  .zatam-ordering-game #cardPile { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .zatam-ordering-game #cardPile > div,
-  .zatam-ordering-game #cardSlots > div {
-    min-height: 3.75rem;
-    padding: 0.65rem;
-    font-size: var(--font-size-lg);
-  }
-
-  .ordering-game-stats .zatam-game-stat {
-    padding: 0.7rem 0.45rem;
-  }
-
-  .ordering-game-stats .zatam-game-stat-value {
-    font-size: 1.1rem;
-  }
+  .zatam-ordering-game #cardSlots > div { min-height: 48px; font-size: 0.82rem; }
 }
-

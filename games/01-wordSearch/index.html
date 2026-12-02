@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="./css/find.css" />
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
-    <link rel="stylesheet" href="../shared/game-components.css" />
+    <link rel="stylesheet" href="./css/game-components.css" />
     <link rel="stylesheet" href="./css/fw-ui.css" />
     <link
       rel="stylesheet"
@@ -53,13 +53,13 @@
       <h1>Word Search</h1>
     </header>
     <main id="fwGameShell" class="zatam-game-shell">
-      <!-- <div id="lead">
+      <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
         words from today's story hidden in this letter grid. Find them!
         <br />
-        <span id="lead2"></span>
-      </div> -->
+        <!-- <span id="lead2"></span> -->
+      </div>
       <div class="theme-banner">
         <div class="theme-heading">
           <h2 id="shlokaTitle"></h2>
@@ -112,6 +112,7 @@
             <div class="timer-copy">
               <small>ELAPSED TIME</small>
               <strong id="elapsedTime">00:00</strong>
+              <span>Speed bonus now: <b id="speedBonus">+100</b></span>
             </div>
           </section>
           <!-- Time: — · Score: —</div> -->
@@ -122,6 +123,10 @@
           <div id="gridParent">
             <div id="grid"></div>
           </div>
+
+          <p class="board-description">
+            Click the cells of the hidden word. Words run in all directions
+          </p>
         </section>
 
         <aside id="footer" aria-label="Word search controls">
@@ -130,17 +135,17 @@
 
             <dl class="strands-score-list">
               <div>
-                <dt>This run</dt>
+                <dt>THIS RUN</dt>
                 <dd id="runPoints">100</dd>
               </div>
 
               <div>
-                <dt>Best for shloka</dt>
+                <dt>Best for this shloka</dt>
                 <dd id="bestScore">0</dd>
               </div>
 
               <div>
-                <dt>Best total</dt>
+                <dt>BEST TOTAL</dt>
                 <dd id="totalPoints">0</dd>
               </div>
 
@@ -155,21 +160,24 @@
           <!-- <div class="leveltext"></div> -->
           <!-- </div> -->
           <div id="hintLink" class="fw-panel">
-            <h2>Help</h2>
+            <h2>HINTS</h2>
             <div>
               <button id="fwHint1" type="button" onclick="showHint1()" disabled>
-                <img src="./imgs/hint.png" alt="help" />
-                Shloka<span>(−10 points)</span>
+                <!-- <img src="./imgs/hint.png" alt="help" /> -->
+                1. Shloka<span class="numberPoint">-10</span>
               </button>
 
               <button id="fwHint2" type="button" onclick="showHint2()" disabled>
-                <img src="./imgs/hint2.png" alt="help" />
-                Highlight<span>(−20 points)</span>
+                <!-- <img src="./imgs/hint2.png" alt="help" /> -->
+                2. Highlight<span class="numberPoint">-20</span>
               </button>
             </div>
 
+            <div id="lead2" class="shloka-hint-box" hidden></div>
+            <div id="lead3" class="shloka-hint-box" hidden></div>
+
             <div id="hintPopup" onclick="hideHint()">
-              <div class="content" onclick="hideHint()">
+              <div class="content" onclick="event.stopPropagation()">
                 <ul id="answers"></ul>
               </div>
             </div>
@@ -397,6 +405,7 @@
       let penalties = 0;
       let startedAt = 0;
       const usedHints = new Set();
+      const foundTargets = new Set();
       let scoreInterval = null;
       let hasStarted = false;
       const liveScoreEl = document.getElementById("liveScore");
@@ -426,8 +435,12 @@
       }
 
       function currentScore(seconds = elapsedSeconds()) {
-        // return Math.round(Math.max(0, 100 * (level.seconds - seconds) / level.seconds - penalties));
         return Math.max(0, 100 - penalties);
+      }
+
+      function speedBonusNow(seconds) {
+        const minutesPassedBy = Math.floor(Math.max(0, seconds) / 30);
+        return Math.max(0, 100 - minutesPassedBy * 15);
       }
 
       function renderScore() {
@@ -438,6 +451,10 @@
           ":" +
           String(seconds % 60).padStart(2, "0");
         document.getElementById("elapsedTime").textContent = clock;
+        document.getElementById("runPoints").textContent = currentScore();
+
+        document.getElementById("speedBonus").textContent =
+          `+${speedBonusNow(seconds)}`;
       }
 
       function updateHints() {
@@ -462,6 +479,29 @@
       // var selectId = new URLSearchParams(window.location.search).get("id");
       const verse = await getShlokaVerseFromUrl(window.location.search);
       const data = cleanShlokaText(verse?.txt ?? "");
+
+      const BEST_SCORE_KEY = "wordSearch-bestScore";
+      const shlokaKey = `${verse?.ch}.${verse.vn}-${level.id}`;
+
+      let bestScore = {};
+
+      try {
+        bestScore =
+          JSON.parse(localStorage.getItem(BEST_SCORE_KEY) || "{}") || {};
+      } catch {
+        bestScore = {};
+      }
+
+      function renderBestScores() {
+        document.getElementById("bestScore").textContent =
+          bestScore[shlokaKey] ?? 0;
+
+        document.getElementById("totalPoints").textContent = Object.values(
+          bestScore,
+        ).reduce((sum, score) => sum + (Number(score) || 0), 0);
+      }
+
+      renderBestScores();
 
       document.getElementById("shlokaTitle").textContent = verse
         ? `Shloka ${verse.ch}.${verse.vn}`
@@ -622,7 +662,6 @@
           $("#grid").append(table);
         };
 
-        const foundTargets = new Set();
         var foundStrings = {};
         var stringToCss = {};
         var nAnswersPresent = 0;
@@ -634,6 +673,9 @@
 
           const total = placedWords.length;
           const found = foundTargets.size;
+
+          document.getElementById("progressWordsFound").textContent =
+            `${found} / ${total}`;
 
           document.getElementById("discoveryStatus").textContent =
             `${found} found • ${total - found} left `;
@@ -723,14 +765,42 @@
             clearInterval(scoreInterval);
 
             const completedIn = elapsedSeconds();
-            const finalScore = currentScore(completedIn);
+            const wordPoints = foundTargets.size * 15;
+            const completionPoints = 100;
+            const speedBonus = speedBonusNow(completedIn);
+            const hintPenalties =
+              (usedHints.has(1) ? 10 : 0) + (usedHints.has(2) ? 20 : 0);
+            const finalScore = Math.max(
+              0,
+              wordPoints + completionPoints + speedBonus - hintPenalties,
+            );
+            const maximum = placedWords.length * 15 + 200;
+
+            const scoreBoard = currentScore();
+            document.getElementById("runPoints").textContent = currentScore();
+            bestScore[shlokaKey] = Math.max(
+              bestScore[shlokaKey] ?? 0,
+              finalScore,
+            );
+
+            localStorage.setItem(BEST_SCORE_KEY, JSON.stringify(bestScore));
+
+            document.getElementById("bestScore").textContent =
+              bestScore[shlokaKey];
+
+            document.getElementById("totalPoints").textContent = Object.values(
+              bestScore,
+            ).reduce((sum, score) => sum + (Number(score) || 0), 0);
+
+            document.getElementById("totalPoints").textContent = Object.values(
+              bestScore,
+            ).reduce((sum, score) => sum + (Number(score) || 0), 0);
 
             const breakdown = {
-              wordPoints: 0,
-              completionPoints: 100,
-              speedBonus: 0,
-              hintPenalty:
-                (usedHints.has(1) ? 10 : 0) + (usedHints.has(2) ? 20 : 0),
+              wordPoints: wordPoints,
+              completionPoints: completionPoints,
+              speedBonus: speedBonus,
+              hintPenalty: hintPenalties,
               total: finalScore,
               elapsedSeconds: completedIn,
               hintsUsed: usedHints.size,
@@ -741,7 +811,7 @@
                     ? 2
                     : 1,
             };
-            liveScoreEl.textContent = "Final Score: " + finalScore + " / 100";
+            // liveScoreEl.textContent = `Final Score: ${finalScore} / ${maximum}`;
 
             const next = document.getElementById("fwNext");
             if (level.next && next) {
@@ -754,30 +824,30 @@
             // $("#finishMessage").show();
             $("#statusMessage").hide();
             $("#lead").hide();
-            const scoreSummary = liveScoreEl.textContent;
-            liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
+            // const scoreSummary = liveScoreEl.textContent;
+            // liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
 
             try {
-              const result = await submitGameScore(finalScore, {
+              const result = await submitGameScore(scoreBoard, {
                 levelId: `${verse.ch}.${verse.vn}-${level.id}`,
                 levelName: `Shloka ${verse.ch}.${verse.vn} · ${level.name}`,
               });
-              if (result.ok) {
-                liveScoreEl.textContent = `${scoreSummary} · Leaderboard score saved: ${finalScore}/100`;
-              } else if (result.reason === "not-signed-in") {
-                liveScoreEl.textContent = `${scoreSummary} · Sign in to save future scores`;
-              } else {
-                liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
-              }
+              // if (result.ok) {
+              //   liveScoreEl.textContent = `${scoreSummary} · Leaderboard score saved: ${scoreBoard}/100`;
+              // } else if (result.reason === "not-signed-in") {
+              //   liveScoreEl.textContent = `${scoreSummary} · Sign in to save future scores`;
+              // } else {
+              //   liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+              // }
             } catch (error) {
               console.error("Word Search score submission failed:", error);
-              liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+              // liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
             }
             showScorePopup({
               title: `श्लोकः ${verse.ch}.${verse.vn}`,
               breakdown: breakdown,
-              bestScore: finalScore,
-              leaderboard: `Leaderboard score saved: ${finalScore}/100`,
+              bestScore: bestScore[shlokaKey],
+              leaderboard: `Leaderboard score saved: ${scoreBoard}/100`,
               submittingScore: false,
               onReplay: () => window.location.reload(),
               onViewLeaderboard: () =>
@@ -1218,7 +1288,12 @@
       }
 
       function renderShlokaHint(highlightAnswers) {
-        const hint = document.getElementById("lead2");
+        const hint = document.getElementById(
+          highlightAnswers ? "lead3" : "lead2",
+        );
+
+        document.getElementById("lead2").hidden = highlightAnswers;
+        document.getElementById("lead3").hidden = !highlightAnswers;
         const targetWords = new Set(highlightAnswers ? answers : []);
         hint.replaceChildren();
 
