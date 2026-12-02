@@ -258,6 +258,14 @@ function addTypingMistakeRow(mistakeCount, deduction) {
 
     if (!totalRow) return false;
 
+    for (const row of totalRow.parentElement.children) {
+      const label = row.firstElementChild?.textContent.trim() ?? "";
+
+      if (/^(Words \+ spangram|Speed bonus|Hint cost)\b/i.test(label)) {
+        row.style.setProperty("display", "none", "important");
+      }
+    }
+
     let row = totalRow.parentElement.querySelector("[data-typing-mistake-row]");
 
     if (!row) {
