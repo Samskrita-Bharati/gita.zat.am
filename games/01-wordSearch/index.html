@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./css/find.css" />
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
+    <link rel="stylesheet" href="./css/game-components.css" /> 
     <link rel="stylesheet" href="./css/fw-ui.css" />
     <link rel="stylesheet" href="../shared/popup-built/sanskrit-strands.css?v=6"/> 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -25,8 +26,7 @@
     <script src="../shared/transliteration.js"></script>
   </head>
 
-  <body class="fw-page" data-page="games">
-    <div id="navbar-mount"></div>
+<body class="fw-page zatam-themed-game gita-wordsearch-page" data-page="games">    <div id="navbar-mount"></div>
     <script type="module" src="../../navbar/navbar-loader.js"></script>
 
     <script type="module" src="../../navbar/bilingual-toggle.js"></script>
@@ -35,19 +35,33 @@
          GAME CONTENT
          Navbar stays OUTSIDE this wrapper.
     ================================================== -->
-
-    <main id="fwGameShell" class="zatam-game-shell">
-      <header class="zatam-game-header">
-        <h1 class="zatam-game-title">Word Search</h1>
+      <header class="search-page-header">
+        <h1>Word Search</h1>
       </header>
-
+      <main id="fwGameShell" class="zatam-game-shell">
       <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
         words from today's story hidden in this letter grid. Find them!
         <br />
-        <span id="lead2"></span>
+        <!-- <span id="lead2"></span> -->
       </div>
+      <div class="theme-banner">
+      <div class="theme-heading">
+        <h2 id="shlokaTitle"></h2>
+      </div>
+
+      <div class="theme-meta">
+        <div id="level" class="strands-size-toggle">
+          <a href="index.html?size=5" onclick="sV(this)">5x5</a>
+          <a href="index.html?size=7" onclick="sV(this)">7x7</a>
+        </div>
+        
+        <b id="bannerWordCount">0 words</b>
+       <button type="button" class="tutorial-help-btn" id="fwInstructions"
+       aria-label="How to play">?</button>
+      </div>
+    </div>
 
       <div class="fw-layout">
         <section class="fw-panel fw-board" aria-label="Word search board">
@@ -57,93 +71,141 @@
 
           <div class="fw-actions">
             <!-- <button id="fwRetry" type="button" lang="sa" aria-label="पुनः — Try again"  -->
-            <button id="fwRetry" type="button" lang="en" aria-label="Retry"
-            onclick="window.location.reload()">
+            <!-- <button id="fwRetry" type="button" lang="en" aria-label="Retry"
+            onclick="window.location.reload()"> -->
 
-            <i data-lucide="rotate-ccw" aria-hidden="true"></i> 
+            <!-- <i data-lucide="rotate-ccw" aria-hidden="true"></i> 
               Retry
-              </button>
+              </button> -->
             <!-- <button id="fwStart" type="button" disabled>Start</button> -->
-          <div id="wordsFoundContainer">
-              <strong>Words Found</strong> = 
-              <strong><span id="nFound">0</span></strong>
-              <strong><span id="lineslash">/</span></strong>
-              <strong><span id="totalWords">0</span>
-              </strong>
+          <div id="foundMessage">
+            <strong>Search for the hidden shloka words</strong>
+                     </div>
+            <div id="wordsFoundContainer">
+              <span id="nFound">0</span>/<span id="totalWords">0</span>
+              found
               </div>
               <!-- <br /> -->
-          </div>
+        </div>
+          <div class="level-progress"></div>
+          <section id="liveScore" class="timer-card count-up">
+            <div class="timer-copy">
+              <small>ELAPSED TIME</small>
+              <strong id="elapsedTime">00:00</strong>
+              <span>Speed bonus now: <b id="speedBonus">+100</b></span>
+            </div>
+          </section>
+            <!-- Time: — · Score: —</div> -->
+          <!-- <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a> -->
 
-
-          <div id="liveScore">Time: — · Score: —</div>
-          <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a>
-
-          <div id="finishMessage">।। शुभमस्तु ।।</div>
+          <!-- <div id="finishMessage">।। शुभमस्तु ।।</div> -->
 
           <div id="gridParent">
             <div id="grid"></div>
           </div>
+
+          <p class="board-description">
+            Click the cells of the hidden word.
+            Words run in all directions
+          </p>
         </section>
 
         <aside id="footer" aria-label="Word search controls">
-          <div id="level" class="fw-panel">
-            <div class="leveltext">
-            
-              <!-- <strong>कठिनता</strong> -->
-               <strong>Difficulty: </strong>
+        <section class="strands-score-panel" aria-label="Your progress">
+        <h2>Your progress</h2>
 
-              <ul>
-                <li>
-                  <!-- <a href="index.html?size=5" onclick="sV(this)"> सरलम् </a> -->
-                  <a href="index.html?size=5" onclick="sV(this)"> Easy </a> 
+        <dl class="strands-score-list">
+    <div>
+      <dt>THIS RUN</dt>
+      <dd id="runPoints">100</dd>
+    </div>
 
-                </li>
+    <div>
+      <dt>Best for this shloka</dt>
+      <dd id="bestScore">0</dd>
+    </div>
 
-                <li>
-                  <!-- <a href="index.html?size=7" onclick="sV(this)"> मध्यमम् </a> -->
-                  <a href="index.html?size=7" onclick="sV(this)"> Medium </a>
-                </li>
+    <div>
+      <dt>BEST TOTAL</dt>
+      <dd id="totalPoints">0</dd>
+    </div>
 
-                <li>
-                  <!-- <a href="index.html?size=10" onclick="sV(this)"> कठिनम् </a> -->
-                </li>
-              </ul>
-            </div>
-          </div>
+    <div>
+      <dt>Words found</dt>
+      <dd id="progressWordsFound">0 / 5</dd>
+    </div>
+  </dl>
+</section>
 
+          <!-- <div id="level" class="fw-panel"> -->
+            <!-- <div class="leveltext"></div> -->
+          <!-- </div> -->
           <div id="hintLink" class="fw-panel">
-            <h2>Help</h2>
+            <h2>HINTS</h2>
             <div>
               <button id="fwHint1" type="button" onclick="showHint1()" disabled>
-                <img src="./imgs/hint.png" alt="help" />
-                Shloka<span>(−10 points)</span>
+                <!-- <img src="./imgs/hint.png" alt="help" /> -->
+                1. Shloka<span class="numberPoint">-10</span>
               </button>
 
               <button id="fwHint2" type="button" onclick="showHint2()" disabled>
-                <img src="./imgs/hint2.png" alt="help" />
-                Highlight<span>(−20 points)</span>
+                <!-- <img src="./imgs/hint2.png" alt="help" /> -->
+                2. Highlight<span class="numberPoint">-20</span>
               </button>
             </div>
 
+            <div id="lead2" class="shloka-hint-box" hidden></div>
+            <div id="lead3" class="shloka-hint-box" hidden></div>
+
             <div id="hintPopup" onclick="hideHint()">
-              <div class="content" onclick="hideHint()">
+              <div class="content" onclick="event.stopPropagation()">
                 <ul id="answers"></ul>
               </div>
             </div>
           </div>
 
-          <section class="fw-panel fw-instructions" tabindex="0" aria-label="How to play">
-            <h2>How to play</h2>
-            <ol>
-              <li>Find the Sanskrit words from the Bhagavad Gita shloka</li> 
-              <li>Tap the first अक्षर (character) of each word.</li>
-              <li>Words can appear horizontally, vertically, or diagonally in any direction. Found words are highlighted.</li>
-              <li>Incorrect clicks cost 1 point. Correct clicks count towards the Words Found counter.</li>
-              <li>Hint 1 shows the full shloka in order (−10 points). Hint 2 then unlocks and bolds the hidden words (−20 points). Each hint costs points once.</li>
-              <li>Choose a difficulty to play a new board, or select Retry to try again.</li>
-              <li>Final scores are submitted to the leaderboard</li>
-            </ol>
-          </section>
+          <section class="word-panel">
+  <div class="panel-title">
+    <div>
+      <small>DISCOVERIES</small>
+      <strong id="discoveryStatus">0 found • 0 left</strong>
+    </div>
+
+    <span class="level-word-count" id="discoveryWordCount">
+      0 words
+    </span>
+  </div>
+
+  <div class="word-slot-list" id="discoveryList"></div>
+
+  <p class="discovery-help">
+    The blanks show how many grid pieces belong to each answer.
+    Found words are revealed here.
+  </p>
+</section>
+
+          <dialog id="help-dialog" class="tutorial-card" aria-label="help-title">
+           <small>QUICK TUTORIAL</small>
+            <h2 id="help-title">How to play</h2>
+            <div class="tutorial-steps">
+              <div><b>1</b><p>Search the grid for the hidden words from the shloka</p></div>
+              <div><b>2</b><p>Click the first letter of a hidden word. Words can run in any direction</p></div>
+              <div><b>3</b><p>Find all the hidden words to complete the game.</p></div>
+            </div>
+            <div class="tutorial-demo">
+             <span>अ</span>
+             <i></i>
+             <span>य</span>
+             <i></i>
+             <span>न</span>
+             <div class="tutorial-search">
+              <i data-lucide="search"></i>
+             </div>
+            </div>
+            <p class="tutorial-note">Incorrect clicks cost points. Need Help? Use Hint 1 to reveal the full shloka (-10 points) 
+              or unlock Hint 2 to highlight the hidden words in bold </p>
+            <form method="dialog"><button type="submit" class="tutorial-start">Got it</button></form>
+          </dialog>
         </aside>
       </div>
     </main>
@@ -207,13 +269,9 @@
       function bp26BurstConfetti(count = 60) {
         for (let i = 0; i < count; i++) {
           const c = document.createElement("div");
-
           c.className = "bp26Confetti";
-
           c.style.left = Math.random() * 100 + "vw";
-
           c.style.width = 6 + Math.random() * 8 + "px";
-
           c.style.height = 6 + Math.random() * 8 + "px";
 
           c.style.background = `hsl(${Math.floor(
@@ -221,18 +279,14 @@
           )}, 90%, 60%)`;
 
           c.style.transform = `translateY(0) rotate(${Math.random() * 180}deg)`;
-
           c.style.animationDuration = 800 + Math.random() * 600 + "ms";
-
           document.body.appendChild(c);
-
           setTimeout(() => c.remove(), 1600);
         }
       }
 
       document.addEventListener("DOMContentLoaded", () => {
         const closeBtn = document.getElementById("bp26CelebrateClose");
-
         const overlay = document.getElementById("bp26CelebrateOverlay");
 
         const closeCompletion = () => {
@@ -299,6 +353,7 @@ window.closeScorePopup = closeScorePopup;
       let penalties = 0;
       let startedAt = 0;
       const usedHints = new Set();
+      const foundTargets = new Set();
       let scoreInterval = null;
       let hasStarted = false;
       const liveScoreEl = document.getElementById("liveScore");
@@ -323,14 +378,23 @@ window.closeScorePopup = closeScorePopup;
       }
 
       function currentScore(seconds = elapsedSeconds()) {
-        // return Math.round(Math.max(0, 100 * (level.seconds - seconds) / level.seconds - penalties));
-           return Math.max(0, 100-penalties)
+       return Math.max(0, 100 - penalties)
+      }
+
+        function speedBonusNow(seconds){
+        const minutesPassedBy = Math.floor(Math.max(0, seconds) /30);
+        return Math.max(0, 100 - minutesPassedBy * 15);
       }
 
       function renderScore() {
         const seconds = hasStarted ? elapsedSeconds() : 0;
+        
         const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-        liveScoreEl.textContent = "Time: " + clock + " · Score: " + currentScore(seconds) + " / 100";
+        document.getElementById("elapsedTime").textContent = clock;
+        document.getElementById("runPoints").textContent = currentScore();
+      
+      document.getElementById("speedBonus").textContent = 
+      `+${speedBonusNow(seconds)}`;
       }
 
       function updateHints() {
@@ -348,11 +412,40 @@ window.closeScorePopup = closeScorePopup;
           renderScore();
         }
         return true;
-      } 
+      }
+
 
       // var selectId = new URLSearchParams(window.location.search).get("id");
       const verse = await getShlokaVerseFromUrl(window.location.search);
       const data = cleanShlokaText(verse?.txt ?? "");
+
+      const BEST_SCORE_KEY = "wordSearch-bestScore";
+      const shlokaKey = `${verse?.ch}.${verse.vn}-${level.id}`;
+
+      let bestScore ={};
+
+      try {
+        bestScore = JSON.parse(
+          localStorage.getItem(BEST_SCORE_KEY) || "{}"
+        ) || {};
+      } catch {
+        bestScore = {};
+      }
+
+      function renderBestScores() {
+      document.getElementById("bestScore").textContent = 
+      bestScore[shlokaKey] ?? 0;
+    
+      document.getElementById("totalPoints").textContent = 
+      Object.values(bestScore).reduce(
+        (sum, score) => sum + (Number(score) || 0), 0
+      );
+    }
+
+    renderBestScores();
+
+      document.getElementById("shlokaTitle").textContent = 
+      verse ? `Shloka ${verse.ch}.${verse.vn}` : "Shloka"
 
       var wordList = splitShlokaWords(data)
       .map(word => word.replace(/[।॥]/g, "").trim())
@@ -362,6 +455,12 @@ window.closeScorePopup = closeScorePopup;
 
       window.data = data;
       window.wordList = wordList;
+
+      const tutorial = document.getElementById("help-dialog");
+
+      document.getElementById("fwInstructions").addEventListener("click", () => {
+        tutorial.showModal();
+      })
 
       function populateWlist(fildat) {
 
@@ -457,6 +556,7 @@ window.closeScorePopup = closeScorePopup;
           }
 
           countAnswers();
+          renderDiscoveries();
           window.placedWords = placedWords;
           console.log("Word List: ", answers);
           hideHint();
@@ -497,17 +597,79 @@ window.closeScorePopup = closeScorePopup;
           $("#grid").append(table);
         };
 
-        const foundTargets = new Set();
         var foundStrings = {};
         var stringToCss = {};
         var nAnswersPresent = 0;
 
+        function renderDiscoveries(){
+          const list = document.getElementById("discoveryList");
+
+          list.replaceChildren();
+
+          const total = placedWords.length;
+          const found = foundTargets.size;
+
+          document.getElementById("progressWordsFound").textContent = `${found} / ${total}`;
+
+          document.getElementById("discoveryStatus").textContent = 
+          `${found} found • ${total - found} left `;
+
+          document.getElementById("discoveryWordCount").textContent = 
+          `${total} words`;
+
+        const orderWords= [ 
+          ...foundTargets,
+          ...placedWords.filter(word => !foundTargets.has(word))
+        ];
+
+        orderWords.forEach(word => {
+          const slot = document.createElement("div");
+          slot.className = "word-slot gita-word-slot";
+
+    if (foundTargets.has(word)) {
+        slot.classList.add("found");
+
+      const wordCopy = document.createElement("div");
+      wordCopy.className = "found-word-copy";
+       const text = document.createElement("strong");
+       text.textContent = word;
+
+       wordCopy.appendChild(text);
+
+         const check = document.createElement("span");
+        check.className = "word-check";
+        check.textContent = "✓";
+
+  slot.append(wordCopy, check);
+    } else {
+      const blank = document.createElement("div");
+      blank.className = "blank-word";
+      blank.setAttribute("aria-label", "Hidden word");
+
+      splitWordIntoGraphemes(word).forEach(() => {
+        const piece = document.createElement("span");
+        piece.className = "blank-piece";
+        blank.appendChild(piece);
+      });
+
+      const label = document.createElement("small");
+      label.className = "slot-label";
+      label.textContent = "Hidden word";
+
+      slot.append(blank, label);
+    }
+
+    list.appendChild(slot);
+          })
+        }
+
         var countAnswers = function () {
           answers = [...placedWords];
           nAnswersPresent = answers.length;
+          $("#bannerWordCount").text(nAnswersPresent + " words");
           $("#totalWords").text(nAnswersPresent);
           
-          $("#finishMessage").hide();
+          // $("#finishMessage").hide();
           $("#nPresent").text(nAnswersPresent);
           $("#nFound").text(0);
           $("#answers").empty();
@@ -529,6 +691,7 @@ window.closeScorePopup = closeScorePopup;
           renderScore();
 
           $("#nFound").text(foundTargets.size);
+          renderDiscoveries();
 
           if (foundTargets.size === nAnswersPresent) {
             isGameFinished = true;
@@ -537,57 +700,87 @@ window.closeScorePopup = closeScorePopup;
             clearInterval(scoreInterval);
 
             const completedIn = elapsedSeconds();
-            const finalScore = currentScore(completedIn);
+            const wordPoints = foundTargets.size * 15;
+            const completionPoints = 100;
+            const speedBonus = speedBonusNow(completedIn);
+            const hintPenalties = (usedHints.has(1) ? 10 : 0) +
+                                  (usedHints.has(2) ? 20 : 0);
+            const finalScore = Math.max(0, wordPoints + completionPoints + speedBonus - hintPenalties);
+            const maximum = placedWords.length * 15 + 200;
+            
+            const scoreBoard = currentScore();
+            document.getElementById("runPoints").textContent = currentScore();
+            bestScore[shlokaKey] = Math.max(
+            bestScore[shlokaKey] ?? 0,
+            finalScore
+            );
+
+            localStorage.setItem(
+            BEST_SCORE_KEY,
+            JSON.stringify(bestScore)
+            );
+
+            document.getElementById("bestScore").textContent =
+            bestScore[shlokaKey];
+
+            document.getElementById("totalPoints").textContent = 
+            Object.values(bestScore).reduce(
+              (sum, score) => sum + (Number(score) || 0), 0
+            );
+
+            document.getElementById("totalPoints").textContent = 
+            Object.values(bestScore).reduce(
+              (sum, score) => sum + (Number(score) || 0), 0
+            );
 
             const breakdown = {
-            wordPoints: 0,
-            completionPoints: 100,
-            speedBonus: 0,
-            hintPenalty: (usedHints.has(1) ? 10 : 0) +
-                         (usedHints.has(2) ? 20: 0),
+            wordPoints: wordPoints,
+            completionPoints: completionPoints,
+            speedBonus: speedBonus,
+            hintPenalty: hintPenalties,
             total: finalScore,
             elapsedSeconds: completedIn,
             hintsUsed: usedHints.size,
             stars: usedHints.size === 0 && completedIn < 180 ? 3 :
             completedIn < 360 ? 2 : 1
          };
-            liveScoreEl.textContent = "Final Score: " + finalScore + " / 100";
+            // liveScoreEl.textContent = `Final Score: ${finalScore} / ${maximum}`;
             
             const next = document.getElementById("fwNext");
-            if (level.next) {
+            if (level.next && next) {
               const url = new URL(location.href);
               url.searchParams.set("size", level.next);
               url.hash = "";
               next.href = url.href;
               next.hidden = false;
             } 
-            $("#finishMessage").show();
+            // $("#finishMessage").show();
             $("#statusMessage").hide();
             $("#lead").hide();
-            const scoreSummary = liveScoreEl.textContent;
-            liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
+            // const scoreSummary = liveScoreEl.textContent;
+            // liveScoreEl.textContent = `${scoreSummary} · Saving score…`;
 
-            try {
-              const result = await submitGameScore(finalScore, {
+            try { 
+              const result = await submitGameScore(scoreBoard, {
                 levelId: `${verse.ch}.${verse.vn}-${level.id}`,
                 levelName: `Shloka ${verse.ch}.${verse.vn} · ${level.name}`,
               });
-              if (result.ok) {
-                liveScoreEl.textContent = `${scoreSummary} · Leaderboard score saved: ${finalScore}/100`;
-              } else if (result.reason === "not-signed-in") {
-                liveScoreEl.textContent = `${scoreSummary} · Sign in to save future scores`;
-              } else {
-                liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
-              }
+              // if (result.ok) {
+              //   liveScoreEl.textContent = `${scoreSummary} · Leaderboard score saved: ${scoreBoard}/100`;
+              // } else if (result.reason === "not-signed-in") {
+              //   liveScoreEl.textContent = `${scoreSummary} · Sign in to save future scores`;
+              // } else {
+              //   liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+              // }
             } catch (error) {
               console.error("Word Search score submission failed:", error);
-              liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
+              // liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
             }
          showScorePopup({
         title: `श्लोकः ${verse.ch}.${verse.vn}`,
         breakdown: breakdown,
-        bestScore: finalScore,
-        leaderboard: `Leaderboard score saved: ${finalScore}/100`,
+        bestScore: bestScore[shlokaKey],
+        leaderboard: `Leaderboard score saved: ${scoreBoard}/100`,
         submittingScore: false,
         onReplay: () => window.location.reload(),
         onViewLeaderboard: () => window.location.assign("../../leaderboard/index.html"),
@@ -605,7 +798,6 @@ window.closeScorePopup = closeScorePopup;
         DIU: [-1, 1], 
         DID: [-1, -1]
         };
-
 
         var processCell = function (cell, doNotMark) {
           if ($(cell).hasClass("found")) {
@@ -880,7 +1072,6 @@ window.closeScorePopup = closeScorePopup;
         };
 
 
-
         var fillRandom = function () {
           $("#grid td").each(function (idx, cell) {
             if ($(cell).text().trim().length == 0) {
@@ -984,7 +1175,12 @@ window.closeScorePopup = closeScorePopup;
       }
 
       function renderShlokaHint(highlightAnswers) {
-        const hint = document.getElementById("lead2");
+        const hint = document.getElementById(
+        highlightAnswers ? "lead3" : "lead2"
+      );
+
+      document.getElementById("lead2").hidden = highlightAnswers;
+      document.getElementById("lead3").hidden = !highlightAnswers;
         const targetWords = new Set(highlightAnswers ? answers : []);
         hint.replaceChildren();
 
@@ -1016,13 +1212,13 @@ window.closeScorePopup = closeScorePopup;
         if (!useHint(2, 20)) return;
         renderShlokaHint(true);
       }
-      window.sV = sV;
+      window.sV = sV; 
       window.showHint1 = showHint1;
       window.showHint2 = showHint2;
           populateWlist();
     </script>
  
 
-  </body>
   <script>lucide.createIcons()</script>
+  </body>
 </html>

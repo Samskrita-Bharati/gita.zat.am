@@ -11,7 +11,7 @@ body {
   text-align: center;
   padding-bottom: 0.5rem;
   font-size: 1.4em;
-  line-height: 1.5;
+  line-height: 1.5; 
 }
 
 #statusMessage {
@@ -19,7 +19,7 @@ body {
   display: none;
   margin: 0.375rem 0;
 }
-
+ 
 #finishMessage {
   display: none;
   text-align: center;
@@ -381,7 +381,6 @@ body {
     padding: 14% 0 1.25rem;
   }
 
-
   #lead {
     font-size: 1em;
     padding: 0.375rem 5px;
@@ -696,19 +695,17 @@ input:checked + .slider:before {
 }
 
 #wordsFoundContainer{
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  position: relative;
-  left: 130px;
-  white-space: nowrap; 
-
-  padding: 1px 1.25rem;
-  border: 1px solid var(--navy);
-  border-radius: var(--radius-sm);
-  background: var(--white);
-  color: var(--navy);
-  cursor: pointer;
+  background: #dff1e4;
+  color: #267653;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13.12px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 4px 7px;
+  margin: 0;
+  display: block;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 #fwRetry{
@@ -719,7 +716,7 @@ input:checked + .slider:before {
   right: 135px;
   white-space: nowrap;
 }
-
+ 
 #fwRetry svg {
   width: 18px;
   height: 18px;

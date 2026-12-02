@@ -4,6 +4,35 @@ const quote = document.getElementById("quote");
 const input = document.getElementById("typedValue");
 const message = document.getElementById("message");
 const meaning = document.getElementById("meaning");
+const typingDate = document.getElementById("typingDate");
+const typingRunScore = document.getElementById("typingRunScore");
+const typingBestScore = document.getElementById("typingBestScore");
+const typingMistakes = document.getElementById("typingMistakes");
+const typingWordsTyped = document.getElementById("typingWordsTyped");
+const typingWordBadge = document.getElementById("typingWordBadge");
+const typingElapsed = document.getElementById("typingElapsed");
+const typingWpm = document.getElementById("typingWpm");
+const typingMeaningPlaceholder = document.getElementById("typingMeaningPlaceholder");
+
+let typingStartedAt = 0;
+let typingTimer;
+
+function updateTypingStats(elapsedMs = performance.now() - typingStartedAt) {
+  const seconds = Math.floor(elapsedMs / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const remainder = String(seconds % 60).padStart(2, "0");
+  const progress = `${wordIndex} / ${wordElements.length}`;
+
+  typingElapsed.textContent = `${minutes}:${remainder}`;
+  typingWpm.textContent = wordIndex === 0
+    ? "—"
+    : `${Math.round(wordIndex * 60000 / Math.max(1000, elapsedMs))} WPM`;
+
+  typingRunScore.textContent = `${Math.max(0, 100 - mistakes * 5)}/100`;
+  typingMistakes.textContent = String(mistakes);
+  typingWordsTyped.textContent = progress;
+  typingWordBadge.textContent = `${progress} typed`;
+}
 
 import {
   showScorePopup,
@@ -86,10 +115,6 @@ function renderVerses(verses) {
     const section = document.createElement("section");
     section.className = "typing-verse";
 
-    const heading = document.createElement("h2");
-    heading.textContent = verseLabel(item.verse);
-    section.append(heading);
-
     for (const line of item.text.split(",")) {
       const words = line.trim().split(/\s+/).filter(Boolean);
       if (!words.length) continue;
@@ -109,19 +134,13 @@ function renderVerses(verses) {
 }
 
 function showMeanings(verses) {
-  const title = document.createElement("h2");
-  title.textContent = "English Meaning";
-  meaning.replaceChildren(title);
+  const translation = document.createElement("p");
+  translation.textContent =
+    verses[0].translation || "English translation unavailable.";
 
-  for (const item of verses) {
-    const heading = document.createElement("h3");
-    heading.textContent = verseLabel(item.verse);
-
-    const translation = document.createElement("p");
-    translation.textContent = item.translation || "English translation unavailable.";
-
-    meaning.append(heading, translation);
-  }
+  meaning.replaceChildren(translation);
+  meaning.hidden = false;
+  typingMeaningPlaceholder.hidden = true;
 }
 
 start.addEventListener("click", async () => {
@@ -155,8 +174,15 @@ start.addEventListener("click", async () => {
 
   wordIndex = 0;
   mistakes = 0;
-  reference.textContent = `Daily challenge · ${round.date}`;
+  reference.textContent = verseLabel(round.verses[0].verse);
+  typingDate.textContent = round.date;
+
   meaning.replaceChildren();
+  meaning.hidden = true;
+  typingMeaningPlaceholder.hidden = false;
+
+  const previousBest = bestTypingScores.get(round.date);
+  typingBestScore.textContent = previousBest == null ? "—" : `${previousBest}/100`;
   message.textContent = "";
   input.value = "";
   input.removeAttribute("aria-invalid");
@@ -168,6 +194,10 @@ start.addEventListener("click", async () => {
   });
 
   playing = true;
+  clearInterval(typingTimer);
+  typingStartedAt = performance.now();
+  updateTypingStats(0);
+  typingTimer = setInterval(() => updateTypingStats(), 250);
   start.hidden = true;
   input.hidden = false;
   input.focus();
@@ -185,6 +215,7 @@ input.addEventListener("input", (event) => {
       input.removeAttribute("aria-invalid");
     } else if (!input.hasAttribute("aria-invalid")) {
       mistakes += 1;
+      updateTypingStats();
       input.setAttribute("aria-invalid", "true");
     }
     return;
@@ -194,6 +225,7 @@ input.addEventListener("input", (event) => {
   input.removeAttribute("aria-invalid");
   currentWord.classList.remove("highlight");
   wordIndex += 1;
+  updateTypingStats();
 
   if (wordIndex < wordElements.length) {
     wordElements[wordIndex].classList.add("highlight");
@@ -206,6 +238,9 @@ const bestTypingScores = new Map();
 
 async function finishRound() {
   playing = false;
+  clearInterval(typingTimer);
+  const elapsedMs = performance.now() - typingStartedAt;
+  updateTypingStats(elapsedMs);
   input.hidden = true;
   showMeanings(round.verses);
 
@@ -215,44 +250,13 @@ async function finishRound() {
   const score = 100 - penalty;
   const bestScore = Math.max(bestTypingScores.get(round.date) ?? 0, score);
   bestTypingScores.set(round.date, bestScore);
-
+  typingBestScore.textContent = `${bestScore}/100`;
   const summary = `Shloka complete! ${score}/100 · Mistakes: ${mistakes}`;
-  const popupOptions = {
-    title: `श्लोकः ${verseReference}`,
-    breakdown: {
-      wordPoints: 0,
-      completionPoints: 100,
-      speedBonus: 0,
-      hintPenalty: 0,
-      total: score,
-      elapsedSeconds: 0,
-      hintsUsed: 0,
-      stars: score >= 90 ? 3 : score >= 70 ? 2 : score > 0 ? 1 : 0,
-    },
-    bestScore,
-    onReplay: () => {
-      closeScorePopup();
-      clearCompletedScoreShare();
-      start.click();
-    },
-    onViewLeaderboard: () => {
-      window.location.assign("../../leaderboard/index.html");
-    },
-    onBack: () => {
-      window.location.assign("../../");
-    },
-  };
 
   start.textContent = "Replay";
   start.hidden = false;
   start.disabled = true;
   message.textContent = `${summary} · Saving score…`;
-
-  showScorePopup({
-    ...popupOptions,
-    leaderboard: `Mistakes: ${mistakes} (−${penalty}) · Saving score…`,
-    submittingScore: true,
-  });
 
   let saveStatus = "Leaderboard unavailable.";
 
@@ -284,18 +288,40 @@ async function finishRound() {
   } finally {
     start.disabled = false;
     message.textContent = `${summary} · ${saveStatus}`;
-
-    showCompletedScoreShare({
-      score,
-      gameId: "057-gita-typing",
-      gameName: "Gita Typing",
-      levelName: `Shloka ${verseReference}`,
-    });
-
-    showScorePopup({
-      ...popupOptions,
-      leaderboard: `Mistakes: ${mistakes} (−${penalty}) · ${saveStatus}`,
-      submittingScore: false,
-    });
   }
+
+  showCompletedScoreShare({
+    score,
+    gameId: "057-gita-typing",
+    gameName: "Gita Typing",
+    levelName: `Shloka ${verseReference}`,
+  });
+
+  showScorePopup({
+    title: `श्लोकः ${verseReference}`,
+    breakdown: {
+      wordPoints: 0,
+      completionPoints: 100,
+      speedBonus: 0,
+      hintPenalty: 0,
+      total: score,
+      elapsedSeconds: Math.floor(elapsedMs / 1000),
+      hintsUsed: 0,
+      stars: score >= 90 ? 3 : score >= 70 ? 2 : score > 0 ? 1 : 0,
+    },
+    bestScore,
+    leaderboard: `Mistakes: ${mistakes} (−${penalty}) · ${saveStatus}`,
+    submittingScore: false,
+    onReplay: () => {
+      closeScorePopup();
+      clearCompletedScoreShare();
+      start.click();
+    },
+    onViewLeaderboard: () => {
+      window.location.assign("../../leaderboard/index.html");
+    },
+    onBack: () => {
+      window.location.assign("../../");
+    },
+  });
 }

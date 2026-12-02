@@ -8,12 +8,27 @@
     <link rel="stylesheet" href="../../css/global.css">
     <link rel="stylesheet" href="../../css/global.css">
     <link rel="stylesheet" href="../shared/game-theme.css">
+    <link rel="stylesheet" href="../shared/popup-built/sanskrit-strands.css?v=6">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1" >
     <script type="module">
       import {openScoreShare,showCompletedScoreShare,clearCompletedScoreShare} from "../shared/score-share.js";
-      window.ggScoreShare={openScoreShare,showCompletedScoreShare,clearCompletedScoreShare};
+      import {
+        showScorePopup, 
+        closeScorePopup
+      } from "../shared/popup-built/score-popup.js?v=6"
+     
+      import "../04-suutram/share-bridge.js";
+      window.ggScoreShare={
+        openScoreShare,
+        showCompletedScoreShare,
+        clearCompletedScoreShare
+      };
+
+      window.showScorePopup = showScorePopup;
+      window.closeScorePopup = closeScorePopup;
+
     </script>
     <link rel="stylesheet" href="../shared/popup-built/sanskrit-strands.css?v=6">
     <script type="module" src="./script.js"></script>
@@ -35,33 +50,70 @@
 
       <p id="dailyChallengeNotice" class="zatam-game-instructions" hidden></p>
 
-      <section class="zatam-game-card typing-card" aria-label="Typing challenge">
-        <p id="info">
-          Type today’s shloka, matching uppercase and lowercase letters.
-          Each mistake costs 5 points. Finish to see your score and the English meaning.
-        </p>
+      <div class="zatam-game-card typing-verse-bar">
+        <strong id="reference">Today’s shloka</strong>
+        <span id="typingDate"></span>
+      </div>
 
-        <p id="reference"></p>
-        <p id="quote" lang="sa-Latn"></p>
+      <div class="typing-layout">
+        <section class="zatam-game-card typing-card" aria-labelledby="typingBoardTitle">
+          <div class="typing-board-header">
+            <h2 id="typingBoardTitle">Type the highlighted word</h2>
+            <span id="typingWordBadge" class="typing-word-badge">0 typed</span>
+          </div>
 
-        <input
-          id="typedValue"
-          type="text"
-          aria-label="Type the highlighted word"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-        >
+          <div id="quote" lang="sa-Latn"></div>
 
-        <div id="message" role="status"></div>
-        <p id="meaning"></p>
+          <input
+            id="typedValue"
+            type="text"
+            aria-label="Type the highlighted word"
+            placeholder="Type here"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            hidden
+          >
 
-        <div class="zatam-game-actions">
-          <button id="start" type="button" class="zatam-game-btn zatam-game-btn-primary">
-            Start Game
-          </button>
-        </div>
-      </section>
+          <p id="info">
+            Match uppercase and lowercase letters. Each mistake costs 5 points.
+          </p>
+
+          <div id="message" role="status"></div>
+
+          <div class="zatam-game-actions">
+            <button id="start" type="button" class="zatam-game-btn zatam-game-btn-primary">
+              Start Game
+            </button>
+          </div>
+        </section>
+
+        <aside class="typing-sidebar" aria-label="Typing stats and translation">
+          <section class="zatam-game-card typing-panel" aria-labelledby="typingProgressTitle">
+            <h2 id="typingProgressTitle">Your progress</h2>
+            <dl class="typing-stats">
+              <div><dt>This run</dt><dd id="typingRunScore">100/100</dd></div>
+              <div><dt>Best this session</dt><dd id="typingBestScore">—</dd></div>
+              <div><dt>Mistakes</dt><dd id="typingMistakes">0</dd></div>
+              <div><dt>Words typed</dt><dd id="typingWordsTyped">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="zatam-game-card typing-panel" aria-labelledby="typingPaceTitle">
+            <h2 id="typingPaceTitle">Timer &amp; typing speed</h2>
+            <dl class="typing-stats">
+              <div><dt>Elapsed time</dt><dd id="typingElapsed">0:00</dd></div>
+              <div><dt>Typing speed</dt><dd id="typingWpm">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="zatam-game-card typing-panel" aria-labelledby="typingMeaningTitle">
+            <h2 id="typingMeaningTitle">English meaning</h2>
+            <p id="typingMeaningPlaceholder">Finish today’s shloka to reveal its meaning.</p>
+            <div id="meaning" hidden></div>
+          </section>
+        </aside>
+      </div>
     </main>
     <script>
       // Old offline caches contain an unauthenticated game page.
@@ -88,4 +140,4 @@
       src="../../navbar/navbar-loader.js"
     ></script>
 </body>
-</html>
+</html> 

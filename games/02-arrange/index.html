@@ -8,7 +8,7 @@
       }
     </style>
     <script type="module" src="../shared/auth-guard.js"></script>
-    <title>सुभाषितम् game</title>
+    <title>Arrange</title>
     <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
     <meta
       name="viewport"
@@ -17,7 +17,10 @@
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
     <link rel="stylesheet" href="./ordering-game.css" />
-    <link rel="stylesheet" href="../shared/popup-built/sanskrit-strands.css?v=6"/> 
+    <link
+      rel="stylesheet"
+      href="../shared/popup-built/sanskrit-strands.css?v=6"
+    />
     <script src="https://cdn.jsdelivr.net/npm/@sanskrit-coders/sanscript@1.1.0/sanscript.min.js"></script>
     <script
       type="text/javascript"
@@ -135,29 +138,30 @@
         if (firstCard) firstCard.focus();
       }
 
-function showResult(finalScore) {
-    const breakdown = {
-        wordPoints: 0,
-        completionPoints: 100,
-        speedBonus: 0,
-        hintPenalty: 0,
-        total: finalScore,
-        elapsedSeconds: elapsedSeconds,
-        hintsUsed: 0,
-        stars: 3
-    };
+      function showResult(finalScore) {
+        const breakdown = {
+          wordPoints: 0,
+          completionPoints: 100,
+          speedBonus: 0,
+          hintPenalty: 0,
+          total: finalScore,
+          elapsedSeconds: elapsedSeconds,
+          hintsUsed: 0,
+          stars: 3,
+        };
 
-    showScorePopup({
-        title: `श्लोकः ${dailyVerse.ch}.${dailyVerse.vn}`,
-        breakdown: breakdown,
-        bestScore: finalScore,
-        leaderboard: `Leaderboard score saved: ${finalScore}/100`,
-        submittingScore: false,
-        onReplay: () => window.location.reload(),
-        onViewLeaderboard: () => window.location.assign("../../leaderboard/index.html"),
-        onBack: () => window.location.assign("../../")
-    });
-}
+        showScorePopup({
+          title: `श्लोकः ${dailyVerse.ch}.${dailyVerse.vn}`,
+          breakdown: breakdown,
+          bestScore: finalScore,
+          leaderboard: `Leaderboard score saved: ${finalScore}/100`,
+          submittingScore: false,
+          onReplay: () => window.location.reload(),
+          onViewLeaderboard: () =>
+            window.location.assign("../../leaderboard/index.html"),
+          onBack: () => window.location.assign("../../"),
+        });
+      }
       async function saveCompletedScore(finalScore) {
         if (!window.orderingGameScore) {
           scoreSaveStatusElement.textContent =
@@ -482,7 +486,7 @@ function showResult(finalScore) {
       <header class="zatam-game-header ordering-game-header">
         <p class="mangalam">॥ श्रीः ॥</p>
         <span class="zatam-game-eyebrow">क्रमक्रीडा</span>
-        <h1 class="zatam-game-title">सुभाषितम्</h1>
+
         <p class="ordering-game-english-name">Arrange the Shloka</p>
         <p class="zatam-game-subtitle">
           Arrange today’s shloka in its proper order. Select a number, then
@@ -572,9 +576,18 @@ function showResult(finalScore) {
           <p class="ordering-tutorial-eyebrow">Quick tutorial</p>
           <h2 id="howToPlayTitle">How to Play</h2>
           <ol class="ordering-tutorial-steps">
-            <li><span>1</span><p>Select a numbered card.</p></li>
-            <li><span>2</span><p>Select the shloka part that belongs in that position.</p></li>
-            <li><span>3</span><p>Match every card correctly to complete the shloka.</p></li>
+            <li>
+              <span>1</span>
+              <p>Select a numbered card.</p>
+            </li>
+            <li>
+              <span>2</span>
+              <p>Select the shloka part that belongs in that position.</p>
+            </li>
+            <li>
+              <span>3</span>
+              <p>Match every card correctly to complete the shloka.</p>
+            </li>
           </ol>
           <p class="ordering-tutorial-note">
             Your timer starts only after you close these instructions.
@@ -602,15 +615,14 @@ function showResult(finalScore) {
         submitGameScore,
       } from "../shared/game-score.js";
 
-      
       import {
-    showScorePopup,
-    closeScorePopup
-    } from "../shared/popup-built/score-popup.js?v=6";
+        showScorePopup,
+        closeScorePopup,
+      } from "../shared/popup-built/score-popup.js?v=6";
 
-    import "../04-suutram/share-bridge.js";
-window.showScorePopup = showScorePopup;
-window.closeScorePopup = closeScorePopup;
+      import "../04-suutram/share-bridge.js";
+      window.showScorePopup = showScorePopup;
+      window.closeScorePopup = closeScorePopup;
       initGameScore({
         gameId: "018-as",
         gameName: "सुभाषितम्",
