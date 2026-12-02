@@ -10,7 +10,7 @@ const EN = {
   hints:'HINTS', remaining:'remaining', hintExplainer:'Highlights one unfound path in blue. Each hint costs', points:'points', used:'Used', useHint:'Use Hint',
   discoveries:'DISCOVERIES', left:'left', findSpangram:'Find the Spangram', hiddenWord:'Hidden word',
   discoveryHelp:'The blanks show how many grid pieces belong to each answer. Found words are revealed here.',
- puzzleComplete:'PUZZLE COMPLETE', pointsThisRun:'points this run', wordsSpangram:'Words + spangram', completion:'Completion',
+ puzzleComplete:'PUZZLE COMPLETE', pointsThisRun:'points this run', wordsSpangram:'Words found', completion:'Completion',
   speedBonus:'Speed bonus', hintCost:'Hint cost', runScore:'Run score', bestTheme:'Best for this shloka',
   replay:'Replay', nextTheme:'Next Shloka', leavePuzzle:'LEAVE THIS SHLOKA?', loseProgress:'Your current shloka progress will be lost.',
   loseProgressBody:"Completed shlokas stay saved and can be replayed, but unfinished words, elapsed time and this run's score are not saved.",
@@ -28,7 +28,7 @@ const SA = {
   hints:'सूचनाः', remaining:'अवशिष्टाः', hintExplainer:'एका अलब्धपन्था नीलवर्णेन प्रकाश्यते। प्रत्येकसूचनायाः मूल्यं', points:'अङ्काः', used:'प्रयुक्ताः', useHint:'सूचनां प्रयोजयतु',
   discoveries:'लब्धशब्दाः', left:'अवशिष्टाः', findSpangram:'विशेषशब्दं अन्वेषयतु', hiddenWord:'गुप्तशब्दः',
   discoveryHelp:'रेखाः प्रत्येकस्य उत्तरस्य कोष्ठसंख्यां दर्शयन्ति। लब्धः शब्दः अत्र दृश्यते।',
-  puzzleComplete:'प्रहेलिका समाप्ता', pointsThisRun:'अस्यां क्रीडायाम् अङ्काः', wordsSpangram:'शब्दाः + विशेषशब्दः', completion:'पूर्तिः',
+  puzzleComplete:'प्रहेलिका समाप्ता', pointsThisRun:'अस्यां क्रीडायाम् अङ्काः', wordsSpangram:'प्राप्तशब्दाः', completion:'पूर्तिः',
   speedBonus:'शीघ्रतालाभः', hintCost:'सूचनाव्ययः', runScore:'क्रीडाङ्कः', bestTheme:'अस्य स्तरस्य श्रेष्ठम्',
 
   replay:'पुनः क्रीडतु', nextTheme:'अग्रिमस्तरः', leavePuzzle:'स्तरं त्यजति?', loseProgress:'अस्य स्तरस्य वर्तमानप्रगतिः नश्यति।',
