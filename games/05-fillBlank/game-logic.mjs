@@ -149,19 +149,43 @@ export function makePuzzle(
   };
 }
 
-export function createRun(puzzle, now = Date.now()) {
+export function createRun(puzzle) {
   return {
     puzzle,
     choices: puzzle.answers.map(() => null),
     locked: puzzle.answers.map(() => false),
     submissions: 0,
-    deadline: now + 60000,
+
+    // Preparing the puzzle does not start the clock.
+    startedAt: null,
+    deadline: null,
+
     finished: false,
     score: null,
   };
 }
+
+export function startRun(run, now = Date.now()) {
+  if (
+    !run ||
+    run.finished ||
+    run.startedAt !== null
+  ) {
+    return false;
+  }
+
+  run.startedAt = now;
+  run.deadline = now + 60000;
+
+  return true;
+}
+
 export function checkRun(run, now = Date.now()) {
   if (run.finished) return "finished";
+
+  if (run.startedAt === null) {
+    return "not-started";
+  }
   if (now >= run.deadline) {
     run.finished = true;
     run.score = 0;

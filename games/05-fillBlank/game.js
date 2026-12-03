@@ -1,4 +1,10 @@
-import { makePuzzle, createRun, checkRun, SCORES } from "./game-logic.mjs";
+import {
+  makePuzzle,
+  createRun,
+  startRun,
+  checkRun,
+  SCORES,
+} from "./game-logic.mjs";
 import {
   showCompletedScoreShare,
   clearCompletedScoreShare,
@@ -24,12 +30,31 @@ function say(message, kind = "info") {
   $("status").className = `zatam-game-status zatam-game-status-${kind}`;
 }
 function updateTime() {
-  if (!run || run.finished) return;
-  const left = Math.max(0, Math.ceil((run.deadline - Date.now()) / 1000));
+  if (
+    !run ||
+    run.finished ||
+    run.startedAt === null
+  ) {
+    return;
+  }
+
+  const left = Math.max(
+    0,
+    Math.ceil(
+      (run.deadline - Date.now()) / 1000,
+    ),
+  );
+
   $("time").textContent =
-    `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  $("time").classList.toggle("time-warning", left <= 10);
-  if (!left) {
+    `${Math.floor(left / 60)}:` +
+    String(left % 60).padStart(2, "0");
+
+  $("time").classList.toggle(
+    "time-warning",
+    left <= 10,
+  );
+
+  if (left === 0) {
     checkRun(run);
     finish("timeout");
   }
@@ -265,28 +290,79 @@ function showDailyShlokaReferences() {
 }
 
 function start() {
-  clearCompletedScoreShare();
+  clearInterval(timer);
+  run = null;
+
   try {
-    const puzzle = makePuzzle(source.text, source.previous, source.next);
-    clearInterval(timer);
+    clearCompletedScoreShare();
+
+    const puzzle = makePuzzle(
+      source.text,
+      source.previous,
+      source.next,
+    );
+
     run = createRun(puzzle);
+    run.popupShown = false;
+
     selected = 0;
-    $("intro").hidden = true;
+
     $("board").hidden = false;
+
     showDailyShlokaReferences();
-    $("result").hidden = true;
-    $("meaningSection").hidden = true;
-    $("meaningText").textContent = "";
+
+    if ($("result")) {
+      $("result").hidden = true;
+    }
+
+    if ($("meaningSection")) {
+      $("meaningSection").hidden = true;
+    }
+
+    if ($("meaningText")) {
+      $("meaningText").textContent = "";
+    }
+
     $("time").textContent = "1:00";
     $("time").classList.remove("time-warning");
-    say("Select a blank, then choose its missing word.");
+
+    say(
+      "Ready. Your first click anywhere on this page " +
+        "starts the 60-second timer.",
+    );
+
     render();
-    timer = setInterval(updateTime, 200);
   } catch (error) {
+    run = null;
+
     say(error.message, "error");
+
+    console.error(
+      "[fill-in-the-blank] Could not prepare round:",
+      error,
+    );
   }
 }
-$("start").onclick = start;
+
+document.addEventListener(
+  "click",
+  () => {
+    if (!startRun(run)) {
+      return;
+    }
+
+    say(
+      "Timer started. Select a blank, then choose its missing word.",
+    );
+
+    updateTime();
+
+    clearInterval(timer);
+    timer = setInterval(updateTime, 200);
+  },
+  { capture: true },
+);
+
 $("again").onclick = start;
 $("check").onclick = () => {
   if (!active()) return;
@@ -317,19 +393,30 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateTime();
 });
 window.addEventListener("pageshow", updateTime);
+
 try {
-  const { loadChallengeSource } = await import("./shloka-source.js");
+  const { loadChallengeSource } = await import(
+    "./shloka-source.js"
+  );
+
   source = await loadChallengeSource();
-  makePuzzle(source.text, source.previous, source.next); // Validate before offering a timed round.
-  $("start").disabled = false;
-  $("start").textContent = "Start Game";
-  say("Ready. Your 60 seconds begin when you press Start Game.");
+
+  // Display the puzzle immediately.
+  // The timer waits for the first click.
+  start();
 } catch (error) {
-  $("start").textContent = "Shloka unavailable";
+  run = null;
+
+  $("board").hidden = true;
+
   say(
     error.message ||
-      "Unable to load a playable shloka. Reopen the game from the shloka page.",
+      "Unable to load a playable shloka.",
     "error",
   );
-  console.error("[fill-in-the-blank]", error);
+
+  console.error(
+    "[fill-in-the-blank]",
+    error,
+  );
 }
