@@ -12,7 +12,6 @@
     <link rel="icon" type="image/png" href="../assets/bp26c.png" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <link rel="stylesheet" href="./css/find.css" />
     <link rel="stylesheet" href="../../css/global.css" />
     <link rel="stylesheet" href="../shared/game-theme.css" />
@@ -56,7 +55,7 @@
       <div id="lead">
         There are
         <span style="font-weight: bold" id="nPresent"></span>
-        words from today's story hidden in this letter grid. Find them!
+        words from today's shloka hidden in this letter grid. Find them!
         <br />
         <!-- <span id="lead2"></span> -->
       </div>
@@ -404,6 +403,7 @@
       var isGameFinished = false;
       let penalties = 0;
       let startedAt = 0;
+      let pausedAt = null;
       const usedHints = new Set();
       const foundTargets = new Set();
       let scoreInterval = null;
@@ -431,7 +431,11 @@
         levelName: level.name,
       });
       function elapsedSeconds() {
-        return Math.floor((performance.now() - startedAt) / 1000);
+        if (pausedAt !== null) {
+          return Math.floor((pausedAt - startedAt) / 1000);
+        } else {
+          return Math.floor((performance.now() - startedAt) / 1000);
+        }
       }
 
       function currentScore(seconds = elapsedSeconds()) {
@@ -450,6 +454,7 @@
           Math.floor(seconds / 60) +
           ":" +
           String(seconds % 60).padStart(2, "0");
+
         document.getElementById("elapsedTime").textContent = clock;
         document.getElementById("runPoints").textContent = currentScore();
 
@@ -521,8 +526,18 @@
       document
         .getElementById("fwInstructions")
         .addEventListener("click", () => {
+          if (hasStarted && !isGameFinished && pausedAt === null) {
+            pausedAt = performance.now();
+          }
           tutorial.showModal();
         });
+
+      tutorial.addEventListener("close", () => {
+        if (pausedAt !== null) {
+          startedAt += performance.now() - pausedAt;
+          pausedAt = null;
+        }
+      });
 
       function populateWlist(fildat) {
         renderScore();
@@ -766,18 +781,18 @@
 
             const completedIn = elapsedSeconds();
             const wordPoints = foundTargets.size * 15;
-            const completionPoints = 100;
+            const runScorePoints = currentScore();
             const speedBonus = speedBonusNow(completedIn);
             const hintPenalties =
               (usedHints.has(1) ? 10 : 0) + (usedHints.has(2) ? 20 : 0);
             const finalScore = Math.max(
               0,
-              wordPoints + completionPoints + speedBonus - hintPenalties,
+              wordPoints + runScorePoints + speedBonus - hintPenalties,
             );
             const maximum = placedWords.length * 15 + 200;
 
-            const scoreBoard = currentScore();
-            document.getElementById("runPoints").textContent = currentScore();
+            const scoreBoard = finalScore;
+            document.getElementById("runPoints").textContent = finalScore;
             bestScore[shlokaKey] = Math.max(
               bestScore[shlokaKey] ?? 0,
               finalScore,
@@ -798,7 +813,7 @@
 
             const breakdown = {
               wordPoints: wordPoints,
-              completionPoints: completionPoints,
+              completionPoints: runScorePoints,
               speedBonus: speedBonus,
               hintPenalty: hintPenalties,
               total: finalScore,
@@ -843,11 +858,38 @@
               console.error("Word Search score submission failed:", error);
               // liveScoreEl.textContent = `${scoreSummary} · Leaderboard save not confirmed`;
             }
+
+            const observe = new MutationObserver(() => {
+              const wordsLabel = document.querySelector(
+                ".score-breakdown > div:first-child > span",
+              );
+
+              const completionLabel = document.querySelector(
+                ".score-breakdown > div:nth-child(2) > span",
+              );
+
+              const totalLabel = document.querySelector(
+                ".score-breakdown > div:nth-child(5) > span",
+              );
+
+              if (wordsLabel && completionLabel && totalLabel) {
+                wordsLabel.textContent = "Words Found (+15/word)";
+                completionLabel.textContent = "Run Score";
+                totalLabel.textContent = "Total Score";
+                observe.disconnect();
+              }
+            });
+
+            observe.observe(document.body, {
+              childList: true,
+              subtree: true,
+            });
+
             showScorePopup({
               title: `श्लोकः ${verse.ch}.${verse.vn}`,
               breakdown: breakdown,
               bestScore: bestScore[shlokaKey],
-              leaderboard: `Leaderboard score saved: ${scoreBoard}/100`,
+              leaderboard: `Leaderboard score saved: ${scoreBoard}`,
               submittingScore: false,
               onReplay: () => window.location.reload(),
               onViewLeaderboard: () =>

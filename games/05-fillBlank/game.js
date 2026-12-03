@@ -132,102 +132,127 @@ function showShlokaMeaning() {
 }
 
 function finish(outcome) {
-  if (run.resultShown) return;
-
-  run.resultShown = true;
+  if (run.popupShown) return;
 
   clearInterval(timer);
 
   const finalScore = run.score;
 
-  const completedIn = Math.min(
-    60,
-    Math.max(
-      0,
-      Math.floor(
-        (Date.now() - (run.deadline - 60000)) / 1000,
-      ),
-    ),
-  );
+  const completedIn =
+    outcome === "timeout"
+      ? 60
+      : Math.min(
+          60,
+          Math.max(
+            0,
+            Math.floor(
+              (Date.now() - (run.deadline - 60000)) / 1000,
+            ),
+          ),
+        );
 
-  // Successful rounds use the shared popup.
-  $("result").hidden = outcome === "won";
+  const verseReference =
+    `${source.verse.ch}.${source.verse.vn}`;
 
-  $("resultTitle").textContent =
+  const title =
     outcome === "won"
-      ? "Shloka complete!"
+      ? `श्लोकः ${verseReference}`
       : outcome === "timeout"
-        ? "Time is up"
-        : "No submissions left";
+        ? `Time is up — श्लोकः ${verseReference}`
+        : `Attempts exhausted — श्लोकः ${verseReference}`;
 
-  $("finalScore").textContent = `${finalScore} / 100`;
+  // Hide the old inline result.
+  const oldResult = $("result");
 
-  $("details").textContent =
-    outcome === "won"
-      ? `Solved on submission ${run.submissions} of 5.`
-      : "Try another round when you are ready.";
+  if (oldResult) {
+    oldResult.hidden = true;
+  }
 
-  say(
-    outcome === "won"
-      ? "All three words are correct. Well done!"
-      : "Round finished.",
-    outcome === "won" ? "success" : "error",
-  );
+  // Open the shared popup before running optional features.
+  try {
+    showScorePopup({
+      title,
+
+      breakdown: {
+        wordPoints: 0,
+        completionPoints: finalScore,
+        speedBonus: 0,
+        hintPenalty: 0,
+        total: finalScore,
+        elapsedSeconds: completedIn,
+        hintsUsed: 0,
+        stars:
+          outcome !== "won"
+            ? 0
+            : completedIn < 20
+              ? 3
+              : completedIn < 40
+                ? 2
+                : 1,
+      },
+
+      bestScore: finalScore,
+      leaderboard: `Round score: ${finalScore}/100`,
+      submittingScore: false,
+
+      onReplay: () => {
+        closeScorePopup();
+        start();
+      },
+
+      onViewLeaderboard: () => {
+        window.location.assign(
+          "../../leaderboard/index.html",
+        );
+      },
+
+      onBack: () => {
+        window.location.assign("../../");
+      },
+    });
+
+    run.popupShown = true;
+  } catch (error) {
+    console.error(
+      "[059-fitb] Could not open score popup:",
+      error,
+    );
+
+    say(
+      "The result popup could not open. Check the browser Console.",
+      "error",
+    );
+
+    return;
+  }
 
   render();
 
-  // Meaning remains on the page after closing the popup.
-  showShlokaMeaning();
+  // A missing meaning element must not prevent the popup.
+  try {
+    if (typeof showShlokaMeaning === "function") {
+      showShlokaMeaning();
+    }
+  } catch (error) {
+    console.error(
+      "[059-fitb] Could not display meaning:",
+      error,
+    );
+  }
 
-  // Preserve your existing score-sharing integration.
-  showCompletedScoreShare({
-    score: finalScore,
-    gameId: "059-fitb",
-    gameName: "Fill in the Blanks",
-    levelName: "Shloka challenge",
-  });
-
-  if (outcome !== "won") return;
-
-  const breakdown = {
-    wordPoints: 0,
-    completionPoints: finalScore,
-    speedBonus: 0,
-    hintPenalty: 0,
-    total: finalScore,
-    elapsedSeconds: completedIn,
-    hintsUsed: 0,
-    stars:
-      completedIn < 20
-        ? 3
-        : completedIn < 40
-          ? 2
-          : 1,
-  };
-
-  showScorePopup({
-    title: `श्लोकः ${source.verse.ch}.${source.verse.vn}`,
-    breakdown,
-    bestScore: finalScore,
-    leaderboard:
-      `Round score: ${finalScore}/100. Not submitted to leaderboard.`,
-    submittingScore: false,
-
-    onReplay: () => {
-      closeScorePopup();
-      start();
-    },
-
-    onViewLeaderboard: () => {
-      window.location.assign(
-        "../../leaderboard/index.html",
-      );
-    },
-
-    onBack: () => {
-      window.location.assign("../../");
-    },
-  });
+  try {
+    showCompletedScoreShare({
+      score: finalScore,
+      gameId: "059-fitb",
+      gameName: "Fill in the Blanks",
+      levelName: "Shloka challenge",
+    });
+  } catch (error) {
+    console.error(
+      "[059-fitb] Could not prepare score sharing:",
+      error,
+    );
+  }
 }
 
 function showDailyShlokaReferences() {
@@ -295,12 +320,14 @@ window.addEventListener("pageshow", updateTime);
 try {
   const { loadChallengeSource } = await import("./shloka-source.js");
   source = await loadChallengeSource();
+  $("shlokaTitle").textContent=
+    `Shloka ${source.verse.ch}.${source.verse.vn}`;
   makePuzzle(source.text, source.previous, source.next); // Validate before offering a timed round.
   $("start").disabled = false;
   $("start").textContent = "Start Game";
   say("Ready. Your 60 seconds begin when you press Start Game.");
 } catch (error) {
-  $("start").textContent = "Shloka unavailable";
+  $("start").textContent = "Shloka unavailable"; 
   say(
     error.message ||
       "Unable to load a playable shloka. Reopen the game from the shloka page.",

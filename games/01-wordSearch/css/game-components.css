@@ -213,7 +213,7 @@
 
 /* ==================== INSTRUCTIONS BUTTON ==================== */
 
-.zatam-game-shell .tutorial-help-btn {
+.zatam-game-shell .tutorial-help-btn { 
   width: 34px;
   height: 34px;
   padding: 1px 6px;
@@ -221,7 +221,7 @@
   border: 1px solid #b8d6e5;
   border-radius: 50%;
   background: #eef8ff;
-  color: #267aa7;
+  color: #267aa7; 
   font-family: Arial, Helvetica, sans-serif;
   font-size: 16px;
   font-weight: 900;

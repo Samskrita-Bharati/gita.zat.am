@@ -8,7 +8,7 @@ import {
   SCHEDULE_START,
   VERSES_PER_DAY,
 } from "../../shlokasToday/daily-schedule.mjs";
-import { getShlokaTextFromUrl } from "../shared/shloka-utils.js";
+import { getShlokaVerseFromUrl  } from "../shared/shloka-utils.js";
 
 function localDayIndex(date) {
   const current = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
@@ -17,7 +17,7 @@ function localDayIndex(date) {
     SCHEDULE_START.month - 1,
     SCHEDULE_START.day,
   );
-  return Math.floor((current - start) / 86400000);
+  return Math.floor((current - start) / 86400000); 
 }
 
 function requestedDate(search) {
@@ -30,7 +30,7 @@ function requestedDate(search) {
   if (
     date.getFullYear() !== year ||
     date.getMonth() !== month - 1 ||
-    date.getDate() !== day
+    date.getDate() !== day 
   )
     throw new Error("Invalid challenge date.");
   return date;
@@ -52,25 +52,40 @@ export async function loadChallengeSource() {
 
   // Reuse the team's resolver and identify its actual result, rather than
   // assuming the requested URL id survived validation unchanged.
-  const text = await getShlokaTextFromUrl();
-  if (typeof text !== "string" || !text.trim())
-    throw new Error("No shloka is currently available.");
-  const comparable = (value) =>
-    cleanText(value).normalize("NFC").replace(/\s+/gu, " ");
-  const id = new URLSearchParams(location.search).get("id");
-  let verseIndex = verses.findIndex(
-    (verse) =>
-      String(verse.id) === id && comparable(verse.txt) === comparable(text),
+  // const text = await getShlokaVerseFromUrl();
+  // if (typeof text !== "string" || !text.trim())
+  //   throw new Error("No shloka is currently available.");
+  // const comparable = (value) =>
+  //   cleanText(value).normalize("NFC").replace(/\s+/gu, " ");
+  // const id = new URLSearchParams(location.search).get("id");
+  // let verseIndex = verses.findIndex(
+  //   (verse) =>
+  //     String(verse.id) === id && comparable(verse.txt) === comparable(text),
+  // );
+  // if (verseIndex < 0)
+  //   verseIndex = verses.findIndex(
+  //     (verse) => comparable(verse.txt) === comparable(text),
+  //   );
+  // if (verseIndex < 0)
+  //   throw new Error(
+  //     "The loaded shloka could not be identified in the shared data.",
+  //   );
+
+  const resolvedVerse = await getShlokaVerseFromUrl (window.location.search);
+
+  if(!resolvedVerse)
+    throw new Error("No Shloka available.");
+
+  const text = cleanText(resolvedVerse.txt);
+
+  const verseIndex = verses.findIndex(
+    (verse) => String(verse.id) === String(resolvedVerse.id)
   );
-  if (verseIndex < 0)
-    verseIndex = verses.findIndex(
-      (verse) => comparable(verse.txt) === comparable(text),
-    );
+
   if (verseIndex < 0)
     throw new Error(
       "The loaded shloka could not be identified in the shared data.",
-    );
-
+  );
   const date = requestedDate(location.search);
   const todayIndex = localDayIndex(new Date());
   let dayIndex;
