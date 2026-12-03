@@ -13,7 +13,7 @@ Authentication connects GG to its separate Firebase project (`gg-zatam`). It sup
 
 - Email/password signup with verification emails and Google Sign-In.
 - Login, logout, password reset, password change, and account/profile creation or recovery.
-- Personal profile fields, preferences, and profile-picture upload/editing.
+- Personal profile fields, preferences, profile-picture upload/editing, and a streak displayed in the navbar.
 - Safe same-origin return links after login; protected pages hide content until verification.
 - Nested Firestore user records; the browser cannot grant itself administrator access.
 
@@ -24,6 +24,7 @@ Authentication connects GG to its separate Firebase project (`gg-zatam`). It sup
 3. An email/password user must verify their address before protected pages are shown. Google sign-in is handled through Firebase.
 4. [auth-guard.js](../games/shared/auth-guard.js) runs on protected pages; it waits for initial auth state, adds `gg-authenticated` for permitted visitors, or redirects to login with a safe return path.
 5. The profile page edits account fields and avatar choice. Custom photo uploads use a separately deployed Cloudflare Worker and Cloudinary.
+6. [streak.js](api/streak.js) updates the navbar streak based on the previous day's scheduled shloka completion.
 
 ## Run locally
 
@@ -43,6 +44,7 @@ Visit `http://localhost:8000/auth/login.html` or `http://localhost:8000/auth/sig
 | --- | --- |
 | [api/firebase-config.js](api/firebase-config.js) | Initializes Firebase Auth/Firestore and loads site analytics |
 | [api/auth-api.js](api/auth-api.js) | Sign-in and profile/prefs API helpers |
+| [api/streak.js](api/streak.js) | Reads shloka completion progress and updates the profile streak |
 | [js/signup.js](js/signup.js), [js/login.js](js/login.js) | Signup, verification, Google login and referral integration |
 | [js/safe-redirect.js](js/safe-redirect.js) | Restricts return destinations to permitted same-origin paths |
 | [js/profile.js](js/profile.js), [js/preferences.js](js/preferences.js) | Profile and preference UI |
