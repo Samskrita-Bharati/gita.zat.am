@@ -74,8 +74,9 @@ function render() {
       row.className = `word-slot scramble-word ${word.status === "solved" ? "found" : ""} ${word.status === "revealed" ? "revealed" : ""} ${state.current === index ? "current" : ""}`;
       const label = document.createElement("strong");
       label.lang = "sa";
-      label.textContent = `${index + 1}. ${word.status ? word.text : word.preview.join(" ")}`;
-      label.title = label.textContent;
+      label.textContent = `${index + 1}. ${word.status ? word.text : word.graphemes.map(() => "_").join(" ")}`;
+      if (word.status) label.title = label.textContent;
+      else label.setAttribute("aria-label", `Word ${index + 1}, hidden, ${word.graphemes.length} pieces`);
       const detail = document.createElement("small");
       detail.textContent =
         word.status === "revealed"
@@ -335,9 +336,7 @@ try {
         graphemes.length >= GAME_CONFIG.minWordGraphemes &&
         graphemes.length <= GAME_CONFIG.maxWordGraphemes,
     );
-  state.words = shuffle(eligible)
-    .slice(0, GAME_CONFIG.randomWordCount)
-    .map((word) => ({ ...word, preview: scramble(word.graphemes) }));
+  state.words = shuffle(eligible).slice(0, GAME_CONFIG.randomWordCount);
   if (!state.words.length)
     throw new Error("This shloka has no eligible words.");
   state.remaining = state.words.map((_, i) => i);
