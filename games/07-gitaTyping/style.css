@@ -177,10 +177,13 @@ input#typedValue[aria-invalid="true"] {
 
 input#typedValue.error,
 input#typedValue[aria-invalid="true"] {
-  border-color: #d65a0a;
-  background: #fff0dc;
-  outline: 2px solid #d65a0a;
+  background-color: #ff0000;
+  border-color: #ff0000;
+  outline: 2px solid #dc2626;
   outline-offset: 2px;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
 }
 
 #quote span::after {

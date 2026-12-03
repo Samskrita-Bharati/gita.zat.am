@@ -135,3 +135,203 @@
   overflow-wrap: anywhere;
   line-height: 1.9;
 }
+
+/* Main page width */
+.fill-shell {
+  width: min(1180px, calc(100% - 32px));
+  max-width: 1180px;
+}
+
+/* Shloka reference above the two columns */
+.fitb-reference-bar {
+  margin: 1.25rem 0 1rem;
+  padding: 1rem 1.25rem;
+
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.fitb-reference-bar .fitb-daily-references {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+
+  color: var(--navy-dark);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+/* Wide game panel and compact sidebar */
+.fitb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.fitb-game-panel.zatam-game-play-area {
+  min-width: 0;
+  margin-top: 0;
+  padding: 1.25rem;
+
+  border-top: 4px solid #c94c00;
+}
+
+/* Game panel heading */
+.fitb-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.fitb-panel-heading h2,
+.fitb-side-card h2 {
+  margin: 0;
+  color: var(--navy-dark);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.fitb-challenge-badge {
+  padding: 0.35rem 0.75rem;
+
+  background: #fff1df;
+  border-radius: var(--radius-pill);
+
+  color: #a63f0a;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Shloka display */
+.fitb-game-panel #verse {
+  min-height: 220px;
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  line-height: 2.4;
+  text-align: center;
+}
+
+/* Sidebar cards */
+.fitb-sidebar {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.fitb-side-card {
+  padding: 1.25rem;
+
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.fitb-side-card h2 {
+  margin-bottom: 1rem;
+}
+
+/* Four compact progress boxes */
+.fitb-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.fitb-progress-box {
+  min-width: 0;
+  padding: 0.85rem 0.75rem;
+
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.fitb-progress-label {
+  display: block;
+  margin-bottom: 0.4rem;
+
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.fitb-progress-box strong {
+  display: block;
+
+  color: var(--navy-dark);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.fitb-progress-box .time-warning {
+  color: var(--danger);
+}
+
+/* English meaning appears after the round */
+.fitb-sidebar .shloka-meaning {
+  margin-top: 0;
+}
+
+.meaning-description {
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#meaningText {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+/* Stack panels on smaller screens */
+@media (max-width: 850px) {
+  .fitb-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .fill-shell {
+    width: calc(100% - 20px);
+  }
+
+  .fitb-game-panel #verse {
+    min-height: 0;
+    padding: 1rem;
+  }
+}
+
+/* Correct answer word, wrong position */
+.blank.misplaced {
+  background: #fff3bf;
+  border-color: #b77900;
+  border-style: solid;
+  color: #714b00;
+}
+
+/* Incorrect word was cleared */
+.blank.incorrect {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  border-style: solid;
+  color: var(--danger);
+}

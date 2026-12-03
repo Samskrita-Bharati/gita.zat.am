@@ -2,7 +2,6 @@ const reference = document.getElementById("reference");
 const quote = document.getElementById("quote");
 const input = document.getElementById("typedValue");
 const message = document.getElementById("message");
-const meaning = document.getElementById("meaning");
 const typingDate = document.getElementById("typingDate");
 const typingRunScore = document.getElementById("typingRunScore");
 const typingBestScore = document.getElementById("typingBestScore");
@@ -11,7 +10,6 @@ const typingWordsTyped = document.getElementById("typingWordsTyped");
 const typingWordBadge = document.getElementById("typingWordBadge");
 const typingElapsed = document.getElementById("typingElapsed");
 const typingWpm = document.getElementById("typingWpm");
-const typingMeaningPlaceholder = document.getElementById("typingMeaningPlaceholder");
 
 let typingStartedAt = null;
 let typingTimer;
@@ -102,7 +100,6 @@ function getTypingVerse(verse, typing) {
   return {
     verse,
     text,
-    translation: typing.meanings[chapterIndex]?.[verse.vn - 1],
   };
 }
 
@@ -130,16 +127,6 @@ function renderVerses(verses) {
 
     quote.append(section);
   }
-}
-
-function showMeanings(verses) {
-  const translation = document.createElement("p");
-  translation.textContent =
-    verses[0].translation || "English translation unavailable.";
-
-  meaning.replaceChildren(translation);
-  meaning.hidden = false;
-  typingMeaningPlaceholder.hidden = true;
 }
 
 async function prepareRound() {
@@ -175,9 +162,6 @@ async function prepareRound() {
 
     reference.textContent = verseLabel(shloka);
     typingDate.textContent = round.date;
-    meaning.replaceChildren();
-    meaning.hidden = true;
-    typingMeaningPlaceholder.hidden = false;
 
     const previousBest = bestTypingScores.get(round.date);
     typingBestScore.textContent = previousBest == null ? "—" : `${previousBest}/100`;
@@ -300,7 +284,6 @@ async function finishRound() {
   const elapsedMs = performance.now() - typingStartedAt;
   updateTypingStats(elapsedMs);
   input.hidden = true;
-  showMeanings(round.verses);
 
   const { verse } = round.verses[0];
   const verseReference = `${verse.ch}.${verse.vn}`;

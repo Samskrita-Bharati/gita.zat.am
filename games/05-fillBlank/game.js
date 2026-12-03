@@ -1,4 +1,10 @@
-import { makePuzzle, createRun, checkRun, SCORES } from "./game-logic.mjs";
+import {
+  makePuzzle,
+  createRun,
+  startRun,
+  checkRun,
+  SCORES,
+} from "./game-logic.mjs";
 import {
   showCompletedScoreShare,
   clearCompletedScoreShare,
@@ -15,6 +21,7 @@ window.showScorePopup = showScorePopup;
 window.closeScorePopup = closeScorePopup;
  
 const $ = (id) => document.getElementById(id);
+let sessionBest = null;
 let source,
   run,
   selected = 0,
@@ -24,12 +31,31 @@ function say(message, kind = "info") {
   $("status").className = `zatam-game-status zatam-game-status-${kind}`;
 }
 function updateTime() {
-  if (!run || run.finished) return;
-  const left = Math.max(0, Math.ceil((run.deadline - Date.now()) / 1000));
+  if (
+    !run ||
+    run.finished ||
+    run.startedAt === null
+  ) {
+    return;
+  }
+
+  const left = Math.max(
+    0,
+    Math.ceil(
+      (run.deadline - Date.now()) / 1000,
+    ),
+  );
+
   $("time").textContent =
-    `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  $("time").classList.toggle("time-warning", left <= 10);
-  if (!left) {
+    `${Math.floor(left / 60)}:` +
+    String(left % 60).padStart(2, "0");
+
+  $("time").classList.toggle(
+    "time-warning",
+    left <= 10,
+  );
+
+  if (left === 0) {
     checkRun(run);
     finish("timeout");
   }
@@ -38,54 +64,161 @@ function active() {
   updateTime();
   return run && !run.finished;
 }
+
 function render() {
   $("verse").replaceChildren();
+
   run.puzzle.tokens.forEach((token, index) => {
     const slot = run.puzzle.indices.indexOf(index);
+
     if (slot < 0) {
-      $("verse").append(document.createTextNode(token));
+      $("verse").append(
+        document.createTextNode(token),
+      );
+
       return;
     }
+
+    const feedback = run.feedback[slot];
+
+    const feedbackDescription =
+      feedback === "correct"
+        ? "Correct word and position."
+        : feedback === "misplaced"
+          ? "Correct answer word, but wrong position."
+          : feedback === "incorrect"
+            ? "Incorrect word cleared."
+            : "";
+
     const button = document.createElement("button");
+
     button.type = "button";
-    button.className = `blank${selected === slot && !run.finished ? " selected" : ""}${run.locked[slot] ? " locked" : ""}`;
-    button.textContent = run.choices[slot] || `【 ${slot + 1} 】`;
-    button.disabled = run.locked[slot] || run.finished;
+
+    button.className = [
+      "blank",
+      selected === slot && !run.finished
+        ? "selected"
+        : "",
+      run.locked[slot] ? "locked" : "",
+      feedback === "misplaced" ? "misplaced" : "",
+      feedback === "incorrect" ? "incorrect" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    button.textContent =
+      run.choices[slot] || `【 ${slot + 1} 】`;
+
+    button.disabled =
+      run.locked[slot] || run.finished;
+
+    button.title = feedbackDescription;
+
     button.setAttribute(
       "aria-label",
-      `Blank ${slot + 1}: ${run.choices[slot] || "empty"}${run.locked[slot] ? ", correct and locked" : ""}`,
+      `Blank ${slot + 1}: ` +
+        `${run.choices[slot] || "empty"}. ` +
+        feedbackDescription,
     );
-    button.setAttribute("aria-pressed", String(selected === slot));
+
+    button.setAttribute(
+      "aria-pressed",
+      String(selected === slot),
+    );
+
     button.onclick = () => {
       if (!active()) return;
+
       selected = slot;
       render();
     };
+
     $("verse").append(button);
   });
+
   $("pool").replaceChildren();
+
   run.puzzle.pool.forEach((word) => {
     const button = document.createElement("button");
+
     button.type = "button";
     button.textContent = word;
+
     const used = run.choices.includes(word);
-    button.className = `word${used ? " used" : ""}`;
-    button.disabled = used || run.finished;
+
+    const lockedWord = run.choices.some(
+      (choice, index) =>
+        choice === word && run.locked[index],
+    );
+
+    button.className =
+      `word${used ? " used" : ""}`;
+
+    // Words in editable blanks remain clickable,
+    // allowing players to move or swap them.
+    button.disabled =
+      lockedWord || run.finished;
+
     button.onclick = () => {
-      if (!active() || run.locked[selected]) return;
-      run.choices[selected] = word;
-      const next = run.choices.findIndex(
-        (w, i) => !run.locked[i] && w === null,
+      if (!active() || run.locked[selected]) {
+        return;
+      }
+
+      const targetSlot = selected;
+      const previousSlot = run.choices.indexOf(word);
+
+      if (previousSlot === targetSlot) {
+        return;
+      }
+
+      if (previousSlot >= 0) {
+        // Swap the two editable choices.
+        run.choices[previousSlot] =
+          run.choices[targetSlot];
+
+        run.feedback[previousSlot] = null;
+      }
+
+      run.choices[targetSlot] = word;
+      run.feedback[targetSlot] = null;
+
+      const nextEmptySlot = run.choices.findIndex(
+        (choice, index) =>
+          !run.locked[index] && choice === null,
       );
-      if (next >= 0) selected = next;
+
+      if (nextEmptySlot >= 0) {
+        selected = nextEmptySlot;
+      }
+
       render();
     };
+
     $("pool").append(button);
   });
-  $("attempts").textContent = `${run.submissions} / 5`;
-  $("score").textContent = run.finished ? run.score : SCORES[run.submissions];
+
+  $("attempts").textContent =
+    `${run.submissions} / 5`;
+
+  const displayedScore = run.finished
+    ? run.score
+    : SCORES[run.submissions];
+
+  $("score").textContent =
+    `${displayedScore} / 100`;
+
+  $("sessionBest").textContent =
+    sessionBest === null
+      ? "—"
+      : `${sessionBest} / 100`;
+
   $("check").disabled =
-    run.finished || run.choices.some((w, i) => !run.locked[i] && w === null);
+    run.finished ||
+    run.choices.some(
+      (word, index) =>
+        !run.locked[index] && word === null,
+    );
+
   $("clear").disabled = run.finished;
 }
 
@@ -137,6 +270,14 @@ function finish(outcome) {
   clearInterval(timer);
 
   const finalScore = run.score;
+
+  sessionBest =
+    sessionBest === null
+      ? finalScore
+      : Math.max(sessionBest, finalScore);
+
+  $("sessionBest").textContent =
+    `${sessionBest} / 100`;
 
   const completedIn =
     outcome === "timeout"
@@ -256,38 +397,92 @@ function finish(outcome) {
 }
 
 function showDailyShlokaReferences() {
-  const references = source.dailyVerses.map(
-    (verse) => `Chapter ${verse.ch}, Verse ${verse.vn}`,
-  );
+  const heading =
+    $("dailyShlokaReferences") ??
+    $("shlokaTitle");
 
-  $("dailyShlokaReferences").textContent =
-    `Daily shlokas: ${references.join(" • ")}`;
+  if (heading) {
+    heading.textContent =
+      `Shloka ${source.verse.ch}.${source.verse.vn}`;
+  }
 }
 
 function start() {
-  clearCompletedScoreShare();
+  clearInterval(timer);
+  run = null;
+
   try {
-    const puzzle = makePuzzle(source.text, source.previous, source.next);
-    clearInterval(timer);
+    clearCompletedScoreShare();
+
+    const puzzle = makePuzzle(
+      source.text,
+      source.previous,
+      source.next,
+    );
+
     run = createRun(puzzle);
+    run.popupShown = false;
+
     selected = 0;
-    $("intro").hidden = true;
+
     $("board").hidden = false;
+
     showDailyShlokaReferences();
-    $("result").hidden = true;
-    $("meaningSection").hidden = true;
-    $("meaningText").textContent = "";
+
+    if ($("result")) {
+      $("result").hidden = true;
+    }
+
+    if ($("meaningSection")) {
+      $("meaningSection").hidden = true;
+    }
+
+    if ($("meaningText")) {
+      $("meaningText").textContent = "";
+    }
+
     $("time").textContent = "1:00";
     $("time").classList.remove("time-warning");
-    say("Select a blank, then choose its missing word.");
+
+    say(
+      "Ready. Your first click anywhere on this page " +
+        "starts the 60-second timer.",
+    );
+
     render();
-    timer = setInterval(updateTime, 200);
   } catch (error) {
+    run = null;
+
     say(error.message, "error");
+
+    console.error(
+      "[fill-in-the-blank] Could not prepare round:",
+      error,
+    );
   }
 }
-$("start").onclick = start;
+
+document.addEventListener(
+  "click",
+  () => {
+    if (!startRun(run)) {
+      return;
+    }
+
+    say(
+      "Timer started. Select a blank, then choose its missing word.",
+    );
+
+    updateTime();
+
+    clearInterval(timer);
+    timer = setInterval(updateTime, 200);
+  },
+  { capture: true },
+);
+
 $("again").onclick = start;
+
 $("check").onclick = () => {
   if (!active()) return;
   const result = checkRun(run);
@@ -301,37 +496,65 @@ $("check").onclick = () => {
   }
   selected = run.locked.findIndex((value) => !value);
   say(
-    `${run.locked.filter(Boolean).length} of 3 words locked. Choose again for the remaining blanks. ${5 - run.submissions} submission${5 - run.submissions === 1 ? "" : "s"} left.`,
-    "error",
+    "Green: correct and locked. " +
+      "Yellow: correct word, wrong position. " +
+      "Red: incorrect word cleared. " +
+      `${5 - run.submissions} attempts remaining.`,
+    "info",
   );
   render();
 };
+
 $("clear").onclick = () => {
   if (!active()) return;
-  run.choices = run.choices.map((w, i) => (run.locked[i] ? w : null));
-  selected = run.locked.findIndex((value) => !value);
+
+  run.choices = run.choices.map((word, index) =>
+    run.locked[index] ? word : null,
+  );
+
+  run.feedback = run.feedback.map((feedback, index) =>
+    run.locked[index] ? "correct" : null,
+  );
+
+  selected = run.locked.findIndex(
+    (value) => !value,
+  );
+
   render();
-  say("Unchecked choices cleared. Correct words remain locked.");
+
+  say(
+    "Editable choices cleared. Correct words remain locked.",
+  );
 };
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateTime();
 });
 window.addEventListener("pageshow", updateTime);
+
 try {
-  const { loadChallengeSource } = await import("./shloka-source.js");
+  const { loadChallengeSource } = await import(
+    "./shloka-source.js"
+  );
+
   source = await loadChallengeSource();
-  $("shlokaTitle").textContent=
-    `Shloka ${source.verse.ch}.${source.verse.vn}`;
-  makePuzzle(source.text, source.previous, source.next); // Validate before offering a timed round.
-  $("start").disabled = false;
-  $("start").textContent = "Start Game";
-  say("Ready. Your 60 seconds begin when you press Start Game.");
+
+  // Display the puzzle immediately.
+  // The timer waits for the first click.
+  start();
 } catch (error) {
-  $("start").textContent = "Shloka unavailable"; 
+  run = null;
+
+  $("board").hidden = true;
+
   say(
     error.message ||
-      "Unable to load a playable shloka. Reopen the game from the shloka page.",
+      "Unable to load a playable shloka.",
     "error",
   );
-  console.error("[fill-in-the-blank]", error);
+
+  console.error(
+    "[fill-in-the-blank]",
+    error,
+  );
 }
