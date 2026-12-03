@@ -10,8 +10,11 @@ import {
 function refreshShareControl() {
   const card = document.querySelector(".result-card");
   if (!card || !card.closest(".modal-backdrop")) return;
-  const wordLabel = card.querySelector(".score-breakdown > div:first-child > span");
-  if (wordLabel && wordLabel.textContent !== "Words") wordLabel.textContent = "Words";
+  const wordLabel = card.querySelector(
+    ".score-breakdown > div:first-child > span",
+  );
+  if (wordLabel && wordLabel.textContent !== "Words")
+    wordLabel.textContent = "Words";
   const actions = card.querySelector(".result-actions");
   if (!actions) return;
   let shareButton = card.querySelector("[data-gg-strands-share]");
@@ -21,8 +24,8 @@ function refreshShareControl() {
     shareButton.className = "gg-strands-share-action";
     shareButton.dataset.ggStrandsShare = "true";
     shareButton.textContent = "✦ Share my score";
-    shareButton.addEventListener("click", async() => {
-      const share  = await import(
+    shareButton.addEventListener("click", async () => {
+      const share = await import(
         new URL("../shared/score-share.js", window.location.href).href
       );
       share.openCompletedScoreShare();
