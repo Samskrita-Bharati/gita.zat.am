@@ -1,109 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Word Scramble | Gita Zat.am</title>
-    <style>
-      html:not(.gg-authenticated) {
-        visibility: hidden !important;
-      }
-    </style>
-    <script type="module" src="../shared/auth-guard.js"></script>
-    <script type="module" src="../../navbar/navbar-loader.js"></script>
-    <script type="module" src="../../navbar/bilingual-toggle.js"></script>
-    <link rel="stylesheet" href="../../css/global.css" />
-    <link rel="stylesheet" href="../shared/game-theme.css" />
-    <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./game.js"></script>
-  </head>
-  <body class="zatam-themed-game gita-strands-page" data-page="games">
-    <div id="navbar-mount"></div>
-    <header class="strands-page-header"><h1>Word Scramble</h1></header>
-    <div id="root">
-      <div class="portal-game-shell">
-        <main class="game-main">
-          <section class="theme-banner">
-            <div class="theme-heading">
-              <h2 id="verse-title">Loading verse…</h2>
-            </div>
-            <div class="theme-meta">
-              <b id="word-count"></b
-              ><button
-                class="tutorial-help-btn"
-                id="help"
-                type="button"
-                aria-label="How to play"
-              >
-                ?
-              </button>
-            </div>
-          </section>
-          <div class="game-grid">
-            <section class="board-card">
-              <div class="status-line">
-                <div>
-                  <strong id="message" role="status">Loading puzzle…</strong>
-                </div>
-                <span id="progress-label">0 / 0</span>
-              </div>
-              <div class="level-progress">
-                <div class="level-progress-fill" id="progress"></div>
-              </div>
-              <div class="timer-card count-up">
-                <div class="timer-copy">
-                  <small>TOTAL MOVES</small><strong id="moves">0</strong
-                  ><span id="target"></span>
-                </div>
-              </div>
-              <div class="scramble-board">
-                <div
-                  id="tiles"
-                  class="scramble-tiles"
-                  aria-label="Letter tiles"
-                ></div>
-              </div>
-              <p class="board-help">
-                Drag a tile onto another, or select two tiles to swap them.
-              </p>
-            </section>
-            <aside
-              class="strands-right-sidebar"
-              aria-label="Progress and words"
-            >
-              <section class="strands-score-panel">
-                <h2>Your progress</h2>
-                <dl class="strands-score-list">
-                  <div>
-                    <dt>Words completed</dt>
-                    <dd id="completed">0 / 0</dd>
-                  </div>
-                  <div>
-                    <dt>Revealed</dt>
-                    <dd id="revealed">0</dd>
-                  </div>
-                </dl>
-              </section>
-              <section class="strands-hints">
-                <h2>Need help?</h2>
-                <p>Reveal the current word if you get stuck.</p>
-                <button class="hint-btn" id="reveal" type="button" disabled>
-                  Complete for me <span>−20 points</span>
-                </button>
-              </section>
-              <section class="word-panel">
-                <div class="panel-title">
-                  <div>
-                    <small>WORDS</small
-                    ><strong id="word-status">Your words</strong>
-                  </div>
-                  <span class="level-word-count" id="word-total"></span>
-                </div>
-                <div class="word-slot-list" id="word-list"></div>
-              </section>
-            </aside>
-          </div>
-        </main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Scramble | Gita Zat.am</title>
+  <style>html:not(.gg-authenticated){visibility:hidden!important}</style>
+  <script type="module" src="../shared/auth-guard.js"></script>
+  <script type="module" src="../../navbar/navbar-loader.js"></script>
+  <script type="module" src="../../navbar/bilingual-toggle.js"></script>
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../shared/game-theme.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body class="zatam-themed-game gita-strands-page" data-page="games">
+  <div id="navbar-mount"></div>
+  <header class="strands-page-header">
+    <h1>व्यत्यासक्रीडा Word Scramble</h1>
+    <p>Swap the tiles to unscramble words from the shloka.</p>
+  </header>
+  <div id="root">
+    <div class="portal-game-shell"><main class="game-main">
+      <section class="theme-banner">
+        <div class="theme-heading"><h2 id="verse-title">Loading verse…</h2></div>
+        <div class="theme-meta"><b id="word-count"></b><button class="tutorial-help-btn" id="help" type="button" aria-label="How to play">?</button></div>
+      </section>
+      <div class="game-grid">
+        <section class="board-card">
+          <div class="status-line"><div><strong id="message" role="status">Loading puzzle…</strong></div><span id="progress-label">0 / 0</span></div>
+          <div class="level-progress"><div class="level-progress-fill" id="progress"></div></div>
+          <div class="timer-card count-up"><div class="timer-copy"><small>TOTAL MOVES</small><strong id="moves">0</strong><span id="target"></span></div></div>
+          <div class="scramble-board"><div id="tiles" class="scramble-tiles" aria-label="Letter tiles"></div></div>
+          <p class="board-help">Drag a tile onto another, or select two tiles to swap them.</p>
+        </section>
+        <aside class="strands-right-sidebar" aria-label="Progress and words">
+          <section class="strands-score-panel"><h2>Your progress</h2><dl class="strands-score-list">
+            <div><dt>Words completed</dt><dd id="completed">0 / 0</dd></div>
+            <div><dt>Revealed</dt><dd id="revealed">0</dd></div>
+          </dl></section>
+          <section class="strands-hints"><h2>Need help?</h2><p>Reveal the current word if you get stuck.</p><button class="hint-btn" id="reveal" type="button" disabled>Complete for me <span>−20 points</span></button></section>
+          <section class="word-panel"><div class="panel-title"><div><small>WORDS</small><strong id="word-status">Your words</strong></div><span class="level-word-count" id="word-total"></span></div><div class="word-slot-list" id="word-list"></div></section>
+        </aside>
       </div>
       <dialog
         id="help-dialog"
