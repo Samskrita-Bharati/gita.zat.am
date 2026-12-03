@@ -2056,6 +2056,6 @@ body.gita-strands-page .strands-page-header h1 {
 #root dialog.tutorial-card::backdrop { background: rgb(8 34 58 / 50%); }
 
 /* Word Scramble does not award a speed bonus. */
-.result-card .score-breakdown > div:nth-child(3) {
+#root .result-card .score-breakdown > div:nth-child(3) {
   display: none;
 }
