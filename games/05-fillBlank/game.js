@@ -64,63 +64,161 @@ function active() {
   updateTime();
   return run && !run.finished;
 }
+
 function render() {
   $("verse").replaceChildren();
+
   run.puzzle.tokens.forEach((token, index) => {
     const slot = run.puzzle.indices.indexOf(index);
+
     if (slot < 0) {
-      $("verse").append(document.createTextNode(token));
+      $("verse").append(
+        document.createTextNode(token),
+      );
+
       return;
     }
+
+    const feedback = run.feedback[slot];
+
+    const feedbackDescription =
+      feedback === "correct"
+        ? "Correct word and position."
+        : feedback === "misplaced"
+          ? "Correct answer word, but wrong position."
+          : feedback === "incorrect"
+            ? "Incorrect word cleared."
+            : "";
+
     const button = document.createElement("button");
+
     button.type = "button";
-    button.className = `blank${selected === slot && !run.finished ? " selected" : ""}${run.locked[slot] ? " locked" : ""}`;
-    button.textContent = run.choices[slot] || `【 ${slot + 1} 】`;
-    button.disabled = run.locked[slot] || run.finished;
+
+    button.className = [
+      "blank",
+      selected === slot && !run.finished
+        ? "selected"
+        : "",
+      run.locked[slot] ? "locked" : "",
+      feedback === "misplaced" ? "misplaced" : "",
+      feedback === "incorrect" ? "incorrect" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    button.textContent =
+      run.choices[slot] || `【 ${slot + 1} 】`;
+
+    button.disabled =
+      run.locked[slot] || run.finished;
+
+    button.title = feedbackDescription;
+
     button.setAttribute(
       "aria-label",
-      `Blank ${slot + 1}: ${run.choices[slot] || "empty"}${run.locked[slot] ? ", correct and locked" : ""}`,
+      `Blank ${slot + 1}: ` +
+        `${run.choices[slot] || "empty"}. ` +
+        feedbackDescription,
     );
-    button.setAttribute("aria-pressed", String(selected === slot));
+
+    button.setAttribute(
+      "aria-pressed",
+      String(selected === slot),
+    );
+
     button.onclick = () => {
       if (!active()) return;
+
       selected = slot;
       render();
     };
+
     $("verse").append(button);
   });
+
   $("pool").replaceChildren();
+
   run.puzzle.pool.forEach((word) => {
     const button = document.createElement("button");
+
     button.type = "button";
     button.textContent = word;
+
     const used = run.choices.includes(word);
-    button.className = `word${used ? " used" : ""}`;
-    button.disabled = used || run.finished;
+
+    const lockedWord = run.choices.some(
+      (choice, index) =>
+        choice === word && run.locked[index],
+    );
+
+    button.className =
+      `word${used ? " used" : ""}`;
+
+    // Words in editable blanks remain clickable,
+    // allowing players to move or swap them.
+    button.disabled =
+      lockedWord || run.finished;
+
     button.onclick = () => {
-      if (!active() || run.locked[selected]) return;
-      run.choices[selected] = word;
-      const next = run.choices.findIndex(
-        (w, i) => !run.locked[i] && w === null,
+      if (!active() || run.locked[selected]) {
+        return;
+      }
+
+      const targetSlot = selected;
+      const previousSlot = run.choices.indexOf(word);
+
+      if (previousSlot === targetSlot) {
+        return;
+      }
+
+      if (previousSlot >= 0) {
+        // Swap the two editable choices.
+        run.choices[previousSlot] =
+          run.choices[targetSlot];
+
+        run.feedback[previousSlot] = null;
+      }
+
+      run.choices[targetSlot] = word;
+      run.feedback[targetSlot] = null;
+
+      const nextEmptySlot = run.choices.findIndex(
+        (choice, index) =>
+          !run.locked[index] && choice === null,
       );
-      if (next >= 0) selected = next;
+
+      if (nextEmptySlot >= 0) {
+        selected = nextEmptySlot;
+      }
+
       render();
     };
+
     $("pool").append(button);
   });
-  $("attempts").textContent = `${run.submissions} / 5`;
+
+  $("attempts").textContent =
+    `${run.submissions} / 5`;
+
   const displayedScore = run.finished
     ? run.score
     : SCORES[run.submissions];
 
-  $("score").textContent = `${displayedScore} / 100`;
+  $("score").textContent =
+    `${displayedScore} / 100`;
 
   $("sessionBest").textContent =
     sessionBest === null
       ? "—"
       : `${sessionBest} / 100`;
+
   $("check").disabled =
-    run.finished || run.choices.some((w, i) => !run.locked[i] && w === null);
+    run.finished ||
+    run.choices.some(
+      (word, index) =>
+        !run.locked[index] && word === null,
+    );
+
   $("clear").disabled = run.finished;
 }
 
@@ -382,6 +480,7 @@ document.addEventListener(
 );
 
 $("again").onclick = start;
+
 $("check").onclick = () => {
   if (!active()) return;
   const result = checkRun(run);
@@ -395,18 +494,37 @@ $("check").onclick = () => {
   }
   selected = run.locked.findIndex((value) => !value);
   say(
-    `${run.locked.filter(Boolean).length} of 3 words locked. Choose again for the remaining blanks. ${5 - run.submissions} submission${5 - run.submissions === 1 ? "" : "s"} left.`,
-    "error",
+    "Green: correct and locked. " +
+      "Yellow: correct word, wrong position. " +
+      "Red: incorrect word cleared. " +
+      `${5 - run.submissions} attempts remaining.`,
+    "info",
   );
   render();
 };
+
 $("clear").onclick = () => {
   if (!active()) return;
-  run.choices = run.choices.map((w, i) => (run.locked[i] ? w : null));
-  selected = run.locked.findIndex((value) => !value);
+
+  run.choices = run.choices.map((word, index) =>
+    run.locked[index] ? word : null,
+  );
+
+  run.feedback = run.feedback.map((feedback, index) =>
+    run.locked[index] ? "correct" : null,
+  );
+
+  selected = run.locked.findIndex(
+    (value) => !value,
+  );
+
   render();
-  say("Unchecked choices cleared. Correct words remain locked.");
+
+  say(
+    "Editable choices cleared. Correct words remain locked.",
+  );
 };
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateTime();
 });

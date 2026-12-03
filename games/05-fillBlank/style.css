@@ -319,3 +319,19 @@
     padding: 1rem;
   }
 }
+
+/* Correct answer word, wrong position */
+.blank.misplaced {
+  background: #fff3bf;
+  border-color: #b77900;
+  border-style: solid;
+  color: #714b00;
+}
+
+/* Incorrect word was cleared */
+.blank.incorrect {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  border-style: solid;
+  color: var(--danger);
+}
