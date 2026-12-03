@@ -21,6 +21,7 @@ window.showScorePopup = showScorePopup;
 window.closeScorePopup = closeScorePopup;
  
 const $ = (id) => document.getElementById(id);
+let sessionBest = null;
 let source,
   run,
   selected = 0,
@@ -108,7 +109,16 @@ function render() {
     $("pool").append(button);
   });
   $("attempts").textContent = `${run.submissions} / 5`;
-  $("score").textContent = run.finished ? run.score : SCORES[run.submissions];
+  const displayedScore = run.finished
+    ? run.score
+    : SCORES[run.submissions];
+
+  $("score").textContent = `${displayedScore} / 100`;
+
+  $("sessionBest").textContent =
+    sessionBest === null
+      ? "—"
+      : `${sessionBest} / 100`;
   $("check").disabled =
     run.finished || run.choices.some((w, i) => !run.locked[i] && w === null);
   $("clear").disabled = run.finished;
@@ -162,6 +172,14 @@ function finish(outcome) {
   clearInterval(timer);
 
   const finalScore = run.score;
+
+  sessionBest =
+    sessionBest === null
+      ? finalScore
+      : Math.max(sessionBest, finalScore);
+
+  $("sessionBest").textContent =
+    `${sessionBest} / 100`;
 
   const completedIn =
     outcome === "timeout"
