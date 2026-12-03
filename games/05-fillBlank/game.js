@@ -397,12 +397,8 @@ function finish(outcome) {
 }
 
 function showDailyShlokaReferences() {
-  const references = source.dailyVerses.map(
-    (verse) => `Chapter ${verse.ch}, Verse ${verse.vn}`,
-  );
-
   $("dailyShlokaReferences").textContent =
-    `Daily shlokas: ${references.join(" • ")}`;
+    `Shloka ${source.verse.ch}.${source.verse.vn}`;
 }
 
 function start() {
