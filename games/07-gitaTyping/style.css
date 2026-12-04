@@ -442,3 +442,9 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.typing-shell .typing-game-title {
+  margin: 0;
+  color: var(--navy-dark);
+  font: 700 clamp(1rem, 3.6vw, 2rem)/1.12 Georgia, "Times New Roman", serif;
+}

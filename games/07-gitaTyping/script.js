@@ -169,7 +169,14 @@ async function prepareRound() {
     input.value = "";
     input.removeAttribute("aria-invalid");
     wordElements[0].classList.add("highlight");
+    gameData.scorer?.initGameScore({
+      gameId: "057-gita-typing",
+      gameName: "Gita Typing",
+    });
+
+    typingStartedAt = performance.now();
     updateTypingStats(0);
+    typingTimer = setInterval(() => updateTypingStats(), 250);
 
     playing = true;
     input.hidden = false;
@@ -186,19 +193,6 @@ input.addEventListener("input", (event) => {
   const currentWord = wordElements[wordIndex];
   const expected = currentWord.textContent;
   const typed = input.value.trim();
-
-  if (typingStartedAt === null) {
-    if (typed.length === 0) return;
-
-    gameData.scorer?.initGameScore({
-      gameId: "057-gita-typing",
-      gameName: "Gita Typing",
-    });
-
-    typingStartedAt = performance.now();
-    updateTypingStats(0);
-    typingTimer = setInterval(() => updateTypingStats(), 250);
-  }
 
   if (typed !== expected) {
     if (expected.startsWith(typed)) {
