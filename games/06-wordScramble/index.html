@@ -15,7 +15,10 @@
 </head>
 <body class="zatam-themed-game gita-strands-page" data-page="games">
   <div id="navbar-mount"></div>
-  <header class="strands-page-header"><h1>Word Scramble</h1></header>
+  <header class="strands-page-header">
+    <h1>व्यत्यासक्रीडा Word Scramble</h1>
+    <p>Swap the tiles to unscramble words from the shloka.</p>
+  </header>
   <div id="root">
     <div class="portal-game-shell"><main class="game-main">
       <section class="theme-banner">
@@ -39,18 +42,41 @@
           <section class="word-panel"><div class="panel-title"><div><small>WORDS</small><strong id="word-status">Your words</strong></div><span class="level-word-count" id="word-total"></span></div><div class="word-slot-list" id="word-list"></div></section>
         </aside>
       </div>
-    </main></div>
-    <dialog id="help-dialog" class="tutorial-card" aria-labelledby="help-title">
-      <small>QUICK TUTORIAL</small>
-      <h2 id="help-title">How to play</h2>
-      <div class="tutorial-steps">
-        <div><b>1</b><p>Drag a letter tile onto another tile to swap them, or select two tiles.</p></div>
-        <div><b>2</b><p>Arrange the tiles to make the word. Complete each word from the shloka.</p></div>
-        <div><b>3</b><p>Use “Complete for me” to reveal a word when you need help.</p></div>
-      </div>
-      <p class="tutorial-note">Start with 100 points. Each extra move costs 2 points, and each revealed word costs 20 points. The minimum score is 0.</p>
-      <form method="dialog"><button class="tutorial-start">Got it</button></form>
-    </dialog>
-  </div>
-</body>
+      <dialog
+        id="help-dialog"
+        class="tutorial-card"
+        aria-labelledby="help-title"
+      >
+        <small>QUICK TUTORIAL</small>
+        <h2 id="help-title">How to play</h2>
+        <div class="tutorial-steps">
+          <div>
+            <b>1</b>
+            <p>
+              Drag a letter tile onto another tile to swap them, or select two
+              tiles.
+            </p>
+          </div>
+          <div>
+            <b>2</b>
+            <p>
+              Arrange the tiles to make the word. Complete each word from the
+              shloka.
+            </p>
+          </div>
+          <div>
+            <b>3</b>
+            <p>Use “Complete for me” to reveal a word when you need help.</p>
+          </div>
+        </div>
+        <p class="tutorial-note">
+          Start with 100 points. Each extra move costs 2 points, and each
+          revealed word costs 20 points. The minimum score is 0.
+        </p>
+        <form method="dialog">
+          <button class="tutorial-start">Got it</button>
+        </form>
+      </dialog>
+    </div>
+  </body>
 </html>

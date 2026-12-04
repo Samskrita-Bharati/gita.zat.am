@@ -440,8 +440,14 @@ async function finish(outcome) {
 }
 
 function showDailyShlokaReferences() {
-  $("dailyShlokaReferences").textContent =
-    `Shloka ${source.verse.ch}.${source.verse.vn}`;
+  const heading =
+    $("dailyShlokaReferences") ??
+    $("shlokaTitle");
+
+  if (heading) {
+    heading.textContent =
+      `Shloka ${source.verse.ch}.${source.verse.vn}`;
+  }
 }
 
 function start() {
