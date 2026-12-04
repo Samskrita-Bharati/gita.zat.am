@@ -1,30 +1,32 @@
 # Arrange Shloka
 
-A Sanskrit word-order game using the two Bhagavad Gita shlokas scheduled for
-the current local date. Place the numbered cards onto the matching parts to
-rebuild the selected shloka in its original order.
+A Sanskrit word-order game. It opens the selected Bhagavad Gita shloka from
+the calendar, or today's scheduled shloka when no selection is provided. Place
+the numbered cards onto the matching parts to rebuild the shloka in its
+original order.
 
 ## How to play
 
-1. Choose a number card, then choose the segment that belongs in that position.
+1. The game starts automatically as soon as the shloka has loaded.
+2. Choose a number card, then choose the segment that belongs in that position.
    You can also drag the card onto its matching segment.
-2. A correct match locks the card in place. A wrong match costs 5 points.
-3. Complete every match to see your final score and save it to the leaderboard
+3. A correct match locks the card in place. A wrong match costs 5 points.
+4. Use the **?** button to open How to Play at any time. The timer pauses while
+   those instructions are open.
+5. Complete every match to see your final score and save it to the leaderboard
    when signed in.
-4. A URL such as `?id=1` selects that shloka when it is scheduled for today. Missing, invalid,
-   or past IDs fall back to today's first shloka; IDs beyond today's second
-   fall back to today's second shloka.
+6. A URL such as `?id=1` loads that verse. Calendar links add this value
+   automatically; without it, the game uses the first shloka scheduled today.
 
-The game uses the shared `getShlokaTextFromUrl()` and `splitShlokaWords()`
-functions. Verse punctuation is removed and consecutive words are grouped into
-four parts for shorter verses or five parts for longer verses. A completed
-shloka is marked in the current browser's calendar; the score submission also
-includes the shloka ID and date when it can be saved to the leaderboard.
+Verse punctuation is removed and consecutive words are grouped into four parts
+for shorter verses or five parts for longer verses. A completed shloka is
+marked in the current browser's calendar; the score submission also includes
+the shloka ID and date when it can be saved to the leaderboard.
 
 ## Scoring
 
 - Every shloka starts at 100 points.
-- The timer begins with the first number-card selection or card drop.
+- The timer begins when the selected shloka has loaded.
 - There is a time allowance of at least 30 seconds (15 seconds per segment for
   longer sayings). After that, the score loses 1 point for every 6 seconds.
 - Each incorrect card-to-segment match deducts 5 points.
@@ -44,8 +46,8 @@ Then open `http://localhost:8000/games/02-arrange/`. The game requires sign-in.
 
 - `index.html` contains the game interaction logic, scoring, and
   leaderboard integration.
-- `daily-shloka.mjs` selects today's verse and prepares its words using the
-  shared shloka utilities.
+- `daily-shloka.mjs` loads the requested calendar verse (or today's default)
+  and prepares its words using the shared shloka utilities.
 - `../../css/global.css` provides shared design tokens and base styles.
 - `../shared/game-theme.css` provides the shared Zat.am game shell.
 - `ordering-game.css` provides the game-specific board layout and styling.
