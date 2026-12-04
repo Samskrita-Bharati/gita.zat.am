@@ -15,6 +15,12 @@ import {
   closeScorePopup
 } from "../shared/popup-built/score-popup.js?v=6"
 
+import {
+  prepareLeaderboard,
+  getPlayerUid,
+  saveDailyImprovement,
+} from "./leaderboard-score.js";
+
 import "../04-suutram/share-bridge.js"
 
 window.showScorePopup = showScorePopup;
@@ -264,52 +270,100 @@ function showShlokaMeaning() {
   $("meaningSection").hidden = false;
 }
 
-function finish(outcome) {
-  if (run.popupShown) return;
+async function finish(outcome) {
+  if (!run || run.completionHandled) return;
+
+  const completedRun = run;
+  completedRun.completionHandled = true;
 
   clearInterval(timer);
 
-  const finalScore = run.score;
+  const finalScore = completedRun.score;
+
+  const completedAt =
+    outcome === "timeout"
+      ? completedRun.deadline
+      : Math.min(Date.now(), completedRun.deadline);
+
+  const elapsedMs = Math.max(
+    0,
+    Math.min(
+      60000,
+      completedAt - completedRun.startedAt,
+    ),
+  );
+
+  const completedIn = Math.floor(elapsedMs / 1000);
 
   sessionBest =
     sessionBest === null
       ? finalScore
       : Math.max(sessionBest, finalScore);
 
-  $("sessionBest").textContent =
-    `${sessionBest} / 100`;
+  if ($("result")) {
+    $("result").hidden = true;
+  }
 
-  const completedIn =
-    outcome === "timeout"
-      ? 60
-      : Math.min(
-          60,
-          Math.max(
-            0,
-            Math.floor(
-              (Date.now() - (run.deadline - 60000)) / 1000,
-            ),
-          ),
-        );
+  render();
 
-  const verseReference =
+  say("Round finished. Checking today's best score…");
+
+  let leaderboardMessage;
+  let messageKind = "info";
+
+  try {
+    const saved = await saveDailyImprovement({
+      uid: completedRun.playerUid,
+      score: finalScore,
+      elapsedMs,
+      completedAt,
+      outcome,
+    });
+
+    if (saved.saved) {
+      leaderboardMessage =
+        "High score recorded to leaderboard.";
+
+      messageKind = "success";
+    } else if (saved.reason === "not-improved") {
+      leaderboardMessage =
+        `Today's best remains ${saved.best.score}/100 ` +
+        `in ${(saved.best.elapsedMs / 1000).toFixed(2)} seconds.`;
+    } else {
+      leaderboardMessage =
+        "Score not saved. Sign in before starting a round " +
+        "and stay signed in with the same account.";
+
+      messageKind = "error";
+    }
+  } catch (error) {
+    console.error(
+      "[05-fillBlank] Leaderboard save failed:",
+      error,
+    );
+
+    leaderboardMessage =
+      "Score could not be saved. Check your connection " +
+      "and Firebase permissions.";
+
+    messageKind = "error";
+  }
+
+  // Do not display an old result over a newer round.
+  if (run !== completedRun) return;
+
+  say(leaderboardMessage, messageKind);
+
+  const reference =
     `${source.verse.ch}.${source.verse.vn}`;
 
   const title =
     outcome === "won"
-      ? `श्लोकः ${verseReference}`
+      ? `श्लोकः ${reference}`
       : outcome === "timeout"
-        ? `Time is up — श्लोकः ${verseReference}`
-        : `Attempts exhausted — श्लोकः ${verseReference}`;
+        ? `Time is up — श्लोकः ${reference}`
+        : `Attempts exhausted — श्लोकः ${reference}`;
 
-  // Hide the old inline result.
-  const oldResult = $("result");
-
-  if (oldResult) {
-    oldResult.hidden = true;
-  }
-
-  // Open the shared popup before running optional features.
   try {
     showScorePopup({
       title,
@@ -322,6 +376,7 @@ function finish(outcome) {
         total: finalScore,
         elapsedSeconds: completedIn,
         hintsUsed: 0,
+
         stars:
           outcome !== "won"
             ? 0
@@ -332,8 +387,8 @@ function finish(outcome) {
                 : 1,
       },
 
-      bestScore: finalScore,
-      leaderboard: `Round score: ${finalScore}/100`,
+      bestScore: sessionBest,
+      leaderboard: leaderboardMessage,
       submittingScore: false,
 
       onReplay: () => {
@@ -352,31 +407,19 @@ function finish(outcome) {
       },
     });
 
-    run.popupShown = true;
+    completedRun.popupShown = true;
   } catch (error) {
     console.error(
-      "[059-fitb] Could not open score popup:",
+      "[05-fillBlank] Popup failed:",
       error,
     );
-
-    say(
-      "The result popup could not open. Check the browser Console.",
-      "error",
-    );
-
-    return;
   }
 
-  render();
-
-  // A missing meaning element must not prevent the popup.
   try {
-    if (typeof showShlokaMeaning === "function") {
-      showShlokaMeaning();
-    }
+    showShlokaMeaning();
   } catch (error) {
     console.error(
-      "[059-fitb] Could not display meaning:",
+      "[05-fillBlank] Meaning display failed:",
       error,
     );
   }
@@ -385,12 +428,12 @@ function finish(outcome) {
     showCompletedScoreShare({
       score: finalScore,
       gameId: "059-fitb",
-      gameName: "Fill in the Blanks",
+      gameName: "Fill in the Blank",
       levelName: "Shloka challenge",
     });
   } catch (error) {
     console.error(
-      "[059-fitb] Could not prepare score sharing:",
+      "[05-fillBlank] Score sharing failed:",
       error,
     );
   }
@@ -422,6 +465,7 @@ function start() {
 
     run = createRun(puzzle);
     run.popupShown = false;
+    run.playerUid = getPlayerUid();
 
     selected = 0;
 
@@ -444,12 +488,13 @@ function start() {
     $("time").textContent = "1:00";
     $("time").classList.remove("time-warning");
 
-    say(
-      "Ready. Your first click anywhere on this page " +
-        "starts the 60-second timer.",
-    );
-
     render();
+    startRun(run);
+    updateTime();
+    timer = setInterval(updateTime, 200);
+
+    // Clear the old first-click message.
+    $("status").textContent = "";
   } catch (error) {
     run = null;
 
@@ -461,25 +506,6 @@ function start() {
     );
   }
 }
-
-document.addEventListener(
-  "click",
-  () => {
-    if (!startRun(run)) {
-      return;
-    }
-
-    say(
-      "Timer started. Select a blank, then choose its missing word.",
-    );
-
-    updateTime();
-
-    clearInterval(timer);
-    timer = setInterval(updateTime, 200);
-  },
-  { capture: true },
-);
 
 $("again").onclick = start;
 
@@ -532,29 +558,49 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pageshow", updateTime);
 
-try {
-  const { loadChallengeSource } = await import(
-    "./shloka-source.js"
-  );
+async function initializeGame() {
+  try {
+    const { loadChallengeSource } = await import(
+      "./shloka-source.js"
+    );
 
-  source = await loadChallengeSource();
+    const loadedSource = await loadChallengeSource();
 
-  // Display the puzzle immediately.
-  // The timer waits for the first click.
-  start();
-} catch (error) {
-  run = null;
+    if (
+      !loadedSource ||
+      typeof loadedSource.text !== "string" ||
+      !loadedSource.verse ||
+      !Array.isArray(loadedSource.previous) ||
+      !Array.isArray(loadedSource.next)
+    ) {
+      throw new Error(
+        "The shloka loader did not return complete puzzle data.",
+      );
+    }
 
-  $("board").hidden = true;
+    // Assign the existing page-level source variable.
+    source = loadedSource;
 
-  say(
-    error.message ||
-      "Unable to load a playable shloka.",
-    "error",
-  );
+    await prepareLeaderboard();
 
-  console.error(
-    "[fill-in-the-blank]",
-    error,
-  );
+    // Prepare the board only after loading is complete.
+    // The first click still starts the timer.
+    start();
+  } catch (error) {
+    run = null;
+
+    $("board").hidden = true;
+
+    say(
+      error.message || "Unable to load the shloka.",
+      "error",
+    );
+
+    console.error(
+      "[fill-in-the-blank] Initialization failed:",
+      error,
+    );
+  }
 }
+
+void initializeGame();

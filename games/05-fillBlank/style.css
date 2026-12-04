@@ -335,3 +335,43 @@
   border-style: solid;
   color: var(--danger);
 }
+
+#status:empty {
+  display: none;
+}
+
+.fitb-header {
+  text-align: center;
+}
+
+.fitb-title {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25em;
+
+  margin: 0;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+
+  color: #09264a;
+}
+
+.fitb-title > span {
+  font: inherit;
+  color: inherit;
+}
+
+.fitb-subtitle {
+  margin: 0.35rem 0 0;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.5;
+
+  color: #09264a;
+}
