@@ -56,7 +56,7 @@ The game requires sign-in.
 - `../../navbar/bilingual-toggle.js` handles the sanskrit language toggle
 - `../shared/transliteration.js` allows for transliteration using English Script
 - `../shared/popup-built/score-popup.js` handles the shared scoring popup functionality
-- `../04-suutram/share-bridge.js` supports the shared score-sharing functionality accross all games. 
+- `../04-letterLink/share-bridge.js` supports the shared score-sharing functionality accross all games. 
 
 
 ## Responsive behavior

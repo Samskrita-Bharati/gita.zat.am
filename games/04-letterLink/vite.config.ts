@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 
 const gameDirectory = fileURLToPath(new URL('.', import.meta.url));
-const devEntry = '/games/04-suutram/index.dev.html';
+const devEntry = '/games/04-letterLink/index.dev.html';
 const portalDirectory = fileURLToPath(new URL('../../', import.meta.url));
 
 export default defineConfig({
@@ -17,7 +17,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
           const url = new URL(req.url ?? '/', 'http://localhost');
-          if (['/games/04-suutram', '/games/04-suutram/', '/games/04-suutram/index.html'].includes(url.pathname)) {
+          if (['/games/04-letterLink', '/games/04-letterLink/', '/games/04-letterLink/index.html'].includes(url.pathname)) {
             req.url = devEntry + url.search;
           }
           next();
@@ -33,14 +33,14 @@ export default defineConfig({
     },
   },
   optimizeDeps: { entries: [`${gameDirectory}index.dev.html`] },
-  server: { port: 8443, open: '/games/04-suutram/' },
+  server: { port: 8443, open: '/games/04-letterLink/' },
   build: {
     outDir: `${gameDirectory}dist`,
     emptyOutDir: true,
-    assetsDir: 'games/04-suutram/built',
+    assetsDir: 'games/04-letterLink/built',
     rollupOptions: {
       input: `${gameDirectory}index.dev.html`,
     },
   },
-  preview: { port: 8443, open: '/games/04-suutram/' },
+  preview: { port: 8443, open: '/games/04-letterLink/' },
 });

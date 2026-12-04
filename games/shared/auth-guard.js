@@ -6,7 +6,9 @@
  */
 import { auth, onAuthStateChanged } from "../../auth/api/firebase-config.js";
 
-const projectRoot = new URL("../../", import.meta.url);
+// Vite places the bundled guard one directory deeper than this shared module.
+const guardUrl = new URL(import.meta.url);
+const projectRoot = new URL(guardUrl.pathname.includes("/built/") ? "../../../" : "../../", guardUrl);
 const loginPage = new URL("auth/login.html", projectRoot);
 const html = document.documentElement;
 let redirecting = false;

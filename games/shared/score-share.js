@@ -10,7 +10,7 @@ const GAME_PAGE_FOLDERS = Object.freeze({
   "fw": "01-wordSearch",
   "01-wordSearch": "01-wordSearch",
   "018-as": "02-arrange",
-  "strands": "04-suutram",
+  "strands": "04-letterLink",
   "059-fitb": "05-fillBlank",
   "z18": "06-wordScramble",
   "07-gitaTyping": "07-gitaTyping",

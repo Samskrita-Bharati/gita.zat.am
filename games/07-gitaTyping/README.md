@@ -31,7 +31,7 @@ Bhagavad Gita Typing is a daily typing game for players learning to read Sanskri
 - **Timer and speed:** Timing starts with the first non-whitespace input and stops when the last word is accepted. WPM measures correctly completed shloka words per minute. Time and WPM do not award bonus points.
 - **Score:** `max(0, 100 − 5 × mistakes)`. For example, two mistakes deduct 10 points and give a final score of 90/100.
 - **Completion:** The results popup shows completion points, the number of typing mistakes and their point deduction, the run score, and the best score for the session.
-- **Leaderboard and sharing:** A completed round submits through the [shared scorer](../shared/game-score.js). The attempt is grouped by the local run date, and its metadata includes the exact shloka ID. The popup reports whether the leaderboard save succeeded. [Share Score](../shared/score-share.js) and the [share bridge](../04-suutram/share-bridge.js) provide the share action.
+- **Leaderboard and sharing:** A completed round submits through the [shared scorer](../shared/game-score.js). The attempt is grouped by the local run date, and its metadata includes the exact shloka ID. The popup reports whether the leaderboard save succeeded. [Share Score](../shared/score-share.js) and the [share bridge](../04-letterLink/share-bridge.js) provide the share action.
 
 ## Run locally
 

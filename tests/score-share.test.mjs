@@ -54,7 +54,7 @@ test('mobile sharing sends an actual PNG file and social fallbacks explain manua
 });
 
 test('Strands and ZIM share actions are contextual and do not modify scoring functions',()=>{
-  const strands=readFileSync(new URL('../games/04-suutram/share-bridge.js',import.meta.url),'utf8');
+  const strands=readFileSync(new URL('../games/04-letterLink/share-bridge.js',import.meta.url),'utf8');
   const z18=readFileSync(new URL('../games/06-wordScramble/index.html',import.meta.url),'utf8');
   assert.match(strands,/card\.insertBefore\(shareButton, actions\)/);
   assert.match(strands,/openCompletedScoreShare\(\)/);
@@ -110,7 +110,7 @@ test('share URLs follow the current folders without changing legacy Firebase IDs
     'fw':'01-wordSearch',
     '01-wordSearch':'01-wordSearch',
     '018-as':'02-arrange',
-    'strands':'04-suutram',
+    'strands':'04-letterLink',
     '059-fitb':'05-fillBlank',
     'z18':'06-wordScramble',
     '07-gitaTyping':'07-gitaTyping',
@@ -125,7 +125,7 @@ test('all six active games retain a completed-game share integration', () => {
   const wordSearch = readFileSync(new URL('../games/01-wordSearch/index.html', import.meta.url), 'utf8');
   const arrange = readFileSync(new URL('../games/02-arrange/index.html', import.meta.url), 'utf8');
   const typing = readFileSync(new URL('../games/07-gitaTyping/script.js', import.meta.url), 'utf8');
-  const strands = readFileSync(new URL('../games/04-suutram/index.html', import.meta.url), 'utf8');
+  const strands = readFileSync(new URL('../games/04-letterLink/index.html', import.meta.url), 'utf8');
   const fillBlank = readFileSync(new URL('../games/05-fillBlank/game.js', import.meta.url), 'utf8');
   const scrambler = readFileSync(new URL('../games/06-wordScramble/index.html', import.meta.url), 'utf8');
   const shareSource = readFileSync(new URL('../games/shared/score-share.js', import.meta.url), 'utf8');
