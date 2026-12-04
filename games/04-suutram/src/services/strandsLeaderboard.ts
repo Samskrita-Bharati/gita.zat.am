@@ -31,7 +31,7 @@ export function prepareStrandsScoreRun(
 
     api.initGameScore({
       gameId: 'strands',
-      gameName: 'Gita Strands',
+      gameName: 'Letter link',
       levelId: `${puzzle.reference}-${puzzle.rows}x${puzzle.cols}`,
       levelName: `Shloka ${puzzle.reference} – ${puzzle.rows}×${puzzle.cols}`,
     });

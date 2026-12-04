@@ -94,7 +94,6 @@ export default function App() {
   const [shlokaRevealed, setShlokaRevealed] = useState(false);
 
   const [started,setStarted] = useState(false);
-  const [timerStarted, setTimerStarted] = useState(false);
 
   const [elapsedSeconds,setElapsedSeconds] = useState(0);
 
@@ -201,7 +200,6 @@ const foundRequiredCount = useMemo(
 
     setElapsedSeconds(0);
 
-    setTimerStarted(false);
 
     setMessage(readyMessage());
 
@@ -254,13 +252,12 @@ const foundRequiredCount = useMemo(
 
     if (!started || done || answerMode || tutorialOpen || !sourceTheme) return;
     scoreRun.current ??= prepareStrandsScoreRun(sourceTheme);
-    if (!timerStarted) return;
 
     const timer = window.setInterval(() => setElapsedSeconds((seconds) => seconds + 1), 1000);
 
     return () => window.clearInterval(timer);
 
-  }, [started, done, answerMode, tutorialOpen, sourceTheme, boardVersion, timerStarted]);
+  }, [started, done, answerMode, tutorialOpen, sourceTheme, boardVersion]);
 
 const hasInProgressRun = Boolean(
 
@@ -560,9 +557,9 @@ const hasInProgressRun = Boolean(
       : `Full shloka unlocked. Final score −${SHLOKA_HINT_COST}.`);
   }
 
-  if (loadError) return <main className="load-state"><h1>सूत्रम् suutram </h1><p>{loadError}</p></main>;
+  if (loadError) return <main className="load-state"><h1>सूत्रक्रीडा - Letter link</h1><p>{loadError}</p></main>;
 
-  if (!theme || !sourceTheme) return <main className="load-state"><h1>सूत्रम् suutram </h1><p>Loading puzzle data…</p></main>;
+  if (!theme || !sourceTheme) return <main className="load-state"><h1>सूत्रक्रीडा - Letter link</h1><p>Loading puzzle data…</p></main>;
 
   return (
 
@@ -680,10 +677,7 @@ const hasInProgressRun = Boolean(
 
               disabled={!started || done || answerMode || tutorialOpen}
 
-              onChange={(path) => {
-                setSelection(path);
-                if (path.length > 0) setTimerStarted(true);
-              }}
+              onChange={setSelection}
 
               onSubmit={submit}
 

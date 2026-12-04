@@ -27,8 +27,8 @@ export const menu = [
   },
   {
     id: 4,
-    title: "Suutram - सूत्रक्रीडा",
-    pickerLabel: "Suutram",
+    title: "Letter link -सूत्रक्रीडा",
+    pickerLabel: "Letter link",
     dir: "games/04-suutram",
     cover: "./games/04-suutram/cover.svg",
     desc: "Connect Sanskrit letters to discover hidden words from the shloka.",
