@@ -31,7 +31,7 @@ export const menu = [
   {
     id: 4,
     gameCode: "strands", // gameCode for score submiting in firebase
-    title: "Letter link -सूत्रक्रीडा",
+    title: "Letter link - सूत्रक्रीडा",
     pickerLabel: "Letter Link",
     dir: "games/04-letterLink",
     cover: "./games/04-letterLink/cover.svg",
