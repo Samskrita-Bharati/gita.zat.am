@@ -459,6 +459,7 @@ function start() {
 
     run = createRun(puzzle);
     run.popupShown = false;
+    run.playerUid = getPlayerUid();
 
     selected = 0;
 
@@ -481,12 +482,13 @@ function start() {
     $("time").textContent = "1:00";
     $("time").classList.remove("time-warning");
 
-    say(
-      "Ready. Your first click anywhere on this page " +
-        "starts the 60-second timer.",
-    );
-
     render();
+    startRun(run);
+    updateTime();
+    timer = setInterval(updateTime, 200);
+
+    // Clear the old first-click message.
+    $("status").textContent = "";
   } catch (error) {
     run = null;
 
@@ -498,26 +500,6 @@ function start() {
     );
   }
 }
-
-document.addEventListener(
-  "click",
-  () => {
-    if (!startRun(run)) {
-      return;
-    }
-    run.playerUid = getPlayerUid();
-
-    say(
-      "Timer started. Select a blank, then choose its missing word.",
-    );
-
-    updateTime();
-
-    clearInterval(timer);
-    timer = setInterval(updateTime, 200);
-  },
-  { capture: true },
-);
 
 $("again").onclick = start;
 
@@ -570,29 +552,49 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pageshow", updateTime);
 
-try {
-  const { loadChallengeSource } = await import(
-    "./shloka-source.js"
-  );
+async function initializeGame() {
+  try {
+    const { loadChallengeSource } = await import(
+      "./shloka-source.js"
+    );
 
-  await prepareLeaderboard();
+    const loadedSource = await loadChallengeSource();
 
-  // Display the puzzle immediately.
-  // The timer waits for the first click.
-  start();
-} catch (error) {
-  run = null;
+    if (
+      !loadedSource ||
+      typeof loadedSource.text !== "string" ||
+      !loadedSource.verse ||
+      !Array.isArray(loadedSource.previous) ||
+      !Array.isArray(loadedSource.next)
+    ) {
+      throw new Error(
+        "The shloka loader did not return complete puzzle data.",
+      );
+    }
 
-  $("board").hidden = true;
+    // Assign the existing page-level source variable.
+    source = loadedSource;
 
-  say(
-    error.message ||
-      "Unable to load a playable shloka.",
-    "error",
-  );
+    await prepareLeaderboard();
 
-  console.error(
-    "[fill-in-the-blank]",
-    error,
-  );
+    // Prepare the board only after loading is complete.
+    // The first click still starts the timer.
+    start();
+  } catch (error) {
+    run = null;
+
+    $("board").hidden = true;
+
+    say(
+      error.message || "Unable to load the shloka.",
+      "error",
+    );
+
+    console.error(
+      "[fill-in-the-blank] Initialization failed:",
+      error,
+    );
+  }
 }
+
+void initializeGame();
