@@ -5,7 +5,7 @@ export const menu = [
     id: 1,
     gameCode: "fw", // gameCode for score submiting in firebase
     title: "Word Search - अन्वेषणक्रीडा",
-    pickerLabel: "Word Search",
+    pickerLabel: "Search",
     dir: "games/01-wordSearch/index.html",
     cover: "./games/01-wordSearch/cover.svg",
     desc: `Find Sanskrit words in the grid.`,
@@ -23,7 +23,7 @@ export const menu = [
     id: 3,
     gameCode: "057-gita-typing", // gameCode for score submiting in firebase
     title: "Gita Typing - टङ्कनक्रीडा",
-    pickerLabel: "Gita Typing",
+    pickerLabel: "Typing",
     dir: "games/07-gitaTyping",
     cover: "./games/07-gitaTyping/cover.svg",
     desc: `Practice typing on English (Harvard-Kyoto) transliteration of the shlokas from Bhagavad Gita`,
@@ -32,7 +32,7 @@ export const menu = [
     id: 4,
     gameCode: "strands", // gameCode for score submiting in firebase
     title: "Letter link - सूत्रक्रीडा",
-    pickerLabel: "Letter Link",
+    pickerLabel: "Link",
     dir: "games/04-letterLink",
     cover: "./games/04-letterLink/cover.svg",
     desc: "Connect Sanskrit letters to discover hidden words from the shloka.",
@@ -41,7 +41,7 @@ export const menu = [
     id: 5,
     gameCode: "059-fitb", // gameCode for score submiting in firebase
     title: "Fill in the Blank - पूर्तिक्रीडा",
-    pickerLabel: "Fill in The Blank",
+    pickerLabel: "Fill",
     dir: "games/05-fillBlank",
     cover: "./games/05-fillBlank/cover.svg",
     desc: `Complete the daily shloka by filling in the missing words.`,
@@ -50,7 +50,7 @@ export const menu = [
     id: 6,
     gameCode: "z18", // gameCode for score submiting in firebase
     title: "Word Scramble - व्यत्यासक्रीडा",
-    pickerLabel: "Word Scramble",
+    pickerLabel: "Scramble",
     dir: "games/06-wordScramble",
     cover: "./games/06-wordScramble/cover.svg",
     desc: `Unscramble Sanskrit vocabulary.`,
