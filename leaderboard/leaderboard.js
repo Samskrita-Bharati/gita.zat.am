@@ -22,6 +22,9 @@ import {
 import { rankGamePlayers } from "./score-ranking.mjs";
 import { groupRankedGames, pageGamePlayers } from "./game-accordion.mjs";
 import { openScoreShare } from "../games/shared/score-share.js";
+import { menu } from "../app.js";
+
+const catalogGameNames = new Map(menu.map((game) => [game.gameCode, game.title]));
 
 // =====================================================
 // PAGE STATE
@@ -197,6 +200,9 @@ function getInitials(name) {
 }
 
 function getGameName(record) {
+  if (catalogGameNames.has(record?.gameId)) {
+    return catalogGameNames.get(record.gameId);
+  }
   if (record?.gameName) {
     return record.gameName;
   }
@@ -384,7 +390,9 @@ async function attachProfiles(rows) {
 // =====================================================
 
 async function loadGameOptions() {
-  state.games = await getLeaderboardGames();
+  state.games = (await getLeaderboardGames())
+    .map((game) => ({ ...game, name: catalogGameNames.get(game.id) || game.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   state.gameMap = new Map(state.games.map((game) => [game.id, game.name]));
 
   const options = state.games.map(
@@ -724,7 +732,7 @@ async function generateGameLeaderboard(rawData) {
     scoringSystem: getScoringSystem(),
   }).map((row) => ({
     ...row,
-    gameName: state.gameMap.get(row.gameId) || row.gameName,
+    gameName: catalogGameNames.get(row.gameId) || state.gameMap.get(row.gameId) || row.gameName,
     timeDisplay: formatSeconds(
       getScoringSystem() === "totalTimePlayed"
         ? row.totalTimePlayed

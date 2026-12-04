@@ -3,6 +3,7 @@ import { initializeShlokasToday } from "./shlokasToday/shlokasToday.js";
 export const menu = [
   {
     id: 1,
+    gameCode: "fw", // gameCode for score submiting in firebase
     title: "Word Search - अन्वेषणक्रीडा",
     pickerLabel: "Word Search",
     dir: "games/01-wordSearch/index.html",
@@ -11,6 +12,7 @@ export const menu = [
   },
   {
     id: 2,
+    gameCode: "018-as", // gameCode for score submiting in firebase
     title: "Arrange - क्रमक्रीडा",
     pickerLabel: "Arrange",
     dir: "games/02-arrange",
@@ -19,6 +21,7 @@ export const menu = [
   },
   {
     id: 3,
+    gameCode: "057-gita-typing", // gameCode for score submiting in firebase
     title: "Gita Typing - टङ्कनक्रीडा",
     pickerLabel: "Gita Typing",
     dir: "games/07-gitaTyping",
@@ -27,6 +30,7 @@ export const menu = [
   },
   {
     id: 4,
+    gameCode: "strands", // gameCode for score submiting in firebase
     title: "Letter link -सूत्रक्रीडा",
     pickerLabel: "Letter Link",
     dir: "games/04-letterLink",
@@ -35,6 +39,7 @@ export const menu = [
   },
   {
     id: 5,
+    gameCode: "059-fitb", // gameCode for score submiting in firebase
     title: "Fill in the Blank - पूर्तिक्रीडा",
     pickerLabel: "Fill in The Blank",
     dir: "games/05-fillBlank",
@@ -43,6 +48,7 @@ export const menu = [
   },
   {
     id: 6,
+    gameCode: "z18", // gameCode for score submiting in firebase
     title: "Word Scramble - व्यत्यासक्रीडा",
     pickerLabel: "Word Scramble",
     dir: "games/06-wordScramble",
