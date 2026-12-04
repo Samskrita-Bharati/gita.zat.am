@@ -1,6 +1,6 @@
 import { getDailySchedule } from "../../shlokasToday/daily-schedule.mjs";
 import { cleanShlokaText } from "../../shlokasToday/shlokasToday.js";
-import { getShlokaTextFromUrl, splitShlokaWords } from "../shared/shloka-utils.js";
+import { splitShlokaWords } from "../shared/shloka-utils.js";
 
 export function groupShlokaWords(words) {
   if (!words.length) return [];
@@ -32,12 +32,11 @@ export async function loadTodaysShloka(search = window.location.search, today = 
     ? Number(requestedIds[0]) : null;
   const requestedId = Number.isSafeInteger(parsedId) ? parsedId : null;
   const lastToday = schedule.verses[schedule.verses.length - 1];
-  const verse = schedule.verses.find((item) => item.id === requestedId)
+  // Calendar links include the selected verse ID. It can belong to an older
+  // day, so resolve it from the full collection rather than today's schedule.
+  const verse = verses.find((item) => item.id === requestedId)
     || (requestedId !== null && requestedId > lastToday.id ? lastToday : schedule.verses[0]);
-  const text = await getShlokaTextFromUrl(`?id=${verse.id}`);
-  if (!text || text !== cleanShlokaText(verse.txt)) {
-    throw new Error("Today's shloka changed while loading. Please refresh the page.");
-  }
+  const text = cleanShlokaText(verse.txt);
   // Verse punctuation is not a separate word in this ordering game.
   const words = groupShlokaWords(splitShlokaWords(text).map((word) => word.replace(/[।॥|]/gu, "")).filter(Boolean));
   if (!words.length) throw new Error("This shloka does not contain any playable words.");

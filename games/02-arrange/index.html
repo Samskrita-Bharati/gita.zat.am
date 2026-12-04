@@ -48,6 +48,7 @@
       var dailyDate = null;
       var todayIds = [];
       var tutorialOpen = false;
+      var timerWasRunningBeforeTutorial = false;
 
       $(function () {
         void loadDailyGame();
@@ -67,7 +68,7 @@
         } catch (error) {
           console.error("[018-as] Could not load today’s shloka:", error);
           status.textContent =
-            "Today’s shloka could not be loaded. Please refresh the page to try again.";
+            "The selected shloka could not be loaded. Please refresh the page to try again.";
         }
       }
 
@@ -127,6 +128,12 @@
 
         hasStarted = true;
         if (window.orderingGameScore) window.orderingGameScore.reset();
+        resumeTimer();
+      }
+
+      function resumeTimer() {
+        if (timerId || !hasStarted || !gameActive || tutorialOpen) return;
+
         timerId = window.setInterval(function () {
           elapsedSeconds += 1;
           updateStats();
@@ -142,9 +149,11 @@
 
       function showTutorial() {
         var tutorial = document.getElementById("howToPlayModal");
-        tutorialOpen = Boolean(tutorial);
-        if (!tutorial) return;
+        if (!tutorial || tutorialOpen) return;
 
+        timerWasRunningBeforeTutorial = Boolean(timerId);
+        stopTimer();
+        tutorialOpen = true;
         tutorial.hidden = false;
         var button = document.getElementById("howToPlayStart");
         if (button) button.focus();
@@ -154,6 +163,8 @@
         var tutorial = document.getElementById("howToPlayModal");
         if (tutorial) tutorial.hidden = true;
         tutorialOpen = false;
+        if (timerWasRunningBeforeTutorial) resumeTimer();
+        timerWasRunningBeforeTutorial = false;
 
         var firstCard = document.querySelector("#cardPile > div");
         if (firstCard) firstCard.focus();
@@ -177,6 +188,7 @@
           bestScore: finalScore,
           leaderboard: leaderboard,
           submittingScore: submittingScore,
+          showWordPoints: false,
           onReplay: () => window.location.reload(),
           onViewLeaderboard: () =>
             window.location.assign("../../leaderboard/index.html"),
@@ -416,7 +428,6 @@
         }
         shuffle();
         setBoardReadyToStart(false);
-        showTutorial();
       }
 
       function matchCardToSlot(slot, card) {
@@ -486,7 +497,7 @@
         <div>
           <span class="ordering-theme-eyebrow">क्रमक्रीडा · ARRANGE</span>
           <h1>Arrange</h1>
-          <p>Put each part of today’s shloka back in its proper order.</p>
+          <p>Put each part of the selected shloka back in its proper order.</p>
         </div>
         <button
           class="ordering-help-button"
@@ -504,7 +515,7 @@
             <div>
               <small>CURRENT MESSAGE</small>
               <strong id="dailyGameStatus" role="status"
-                >Loading today’s shloka…</strong
+                >Loading shloka…</strong
               >
             </div>
             <span id="gameHint" role="status" aria-live="polite"></span>
@@ -590,7 +601,7 @@
             </li>
           </ol>
           <p class="ordering-tutorial-note">
-            Your timer starts only after you close these instructions.
+            The timer pauses while these instructions are open.
           </p>
           <button
             id="howToPlayStart"
@@ -618,7 +629,7 @@
       import {
         showScorePopup,
         closeScorePopup,
-      } from "../shared/popup-built/score-popup.js?v=6";
+      } from "../shared/popup-built/score-popup.js?v=7";
 
       import "../04-suutram/share-bridge.js";
       window.showScorePopup = showScorePopup;

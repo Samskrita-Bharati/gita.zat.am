@@ -9090,7 +9090,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t
 	discoveryHelp: "The blanks show how many grid pieces belong to each answer. Found words are revealed here.",
 	puzzleComplete: "PUZZLE COMPLETE",
 	pointsThisRun: "points this run",
-	wordsSpangram: "Words + spangram",
+	wordsSpangram: "Words found",
 	completion: "Completion",
 	speedBonus: "Speed bonus",
 	hintCost: "Hint cost",
@@ -9143,7 +9143,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t
 	discoveryHelp: "रेखाः प्रत्येकस्य उत्तरस्य कोष्ठसंख्यां दर्शयन्ति। लब्धः शब्दः अत्र दृश्यते।",
 	puzzleComplete: "प्रहेलिका समाप्ता",
 	pointsThisRun: "अस्यां क्रीडायाम् अङ्काः",
-	wordsSpangram: "शब्दाः + विशेषशब्दः",
+	wordsSpangram: "प्राप्तशब्दाः",
 	completion: "पूर्तिः",
 	speedBonus: "शीघ्रतालाभः",
 	hintCost: "सूचनाव्ययः",
@@ -9187,11 +9187,11 @@ var f = /* @__PURE__ */ e(((e) => {
 function m(e) {
 	return `${String(Math.floor(e / 60)).padStart(2, "0")}:${String(e % 60).padStart(2, "0")}`;
 }
-function h({ breakdown: e, bestScore: t, language: n }) {
+function h({ breakdown: e, bestScore: t, language: n, showWordPoints: r = !0 }) {
 	return /* @__PURE__ */ (0, p.jsxs)("div", {
 		className: "score-breakdown",
 		children: [
-			/* @__PURE__ */ (0, p.jsxs)("div", { children: [/* @__PURE__ */ (0, p.jsx)("span", { children: d(n, "wordsSpangram") }), /* @__PURE__ */ (0, p.jsxs)("b", { children: ["+", e.wordPoints] })] }),
+			r && /* @__PURE__ */ (0, p.jsxs)("div", { children: [/* @__PURE__ */ (0, p.jsx)("span", { children: d(n, "wordsSpangram") }), /* @__PURE__ */ (0, p.jsxs)("b", { children: ["+", e.wordPoints] })] }),
 			/* @__PURE__ */ (0, p.jsxs)("div", { children: [/* @__PURE__ */ (0, p.jsx)("span", { children: d(n, "completion") }), /* @__PURE__ */ (0, p.jsxs)("b", { children: ["+", e.completionPoints] })] }),
 			/* @__PURE__ */ (0, p.jsxs)("div", { children: [/* @__PURE__ */ (0, p.jsxs)("span", { children: [
 				d(n, "speedBonus"),
@@ -9246,7 +9246,8 @@ function g(e) {
 				/* @__PURE__ */ (0, p.jsx)(h, {
 					breakdown: t,
 					bestScore: e.bestScore,
-					language: n
+					language: n,
+					showWordPoints: e.showWordPoints
 				}),
 				e.leaderboard && /* @__PURE__ */ (0, p.jsx)("p", {
 					className: "leader-msg",
@@ -9279,7 +9280,7 @@ function g(e) {
 }
 //#endregion
 //#region index.dev.html?raw
-var _ = "<!doctype html>\r\n<html lang=\"en\">\r\n  <head>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <meta name=\"theme-color\" content=\"#fffaf2\" />\r\n    <title>सूत्रम् suutram | Gita Zat.am</title>\r\n    <link rel=\"stylesheet\" href=\"../../css/global.css\" />\r\n    <link rel=\"stylesheet\" href=\"../shared/game-theme.css\" />\r\n    <style>\r\n      .result-card .gg-strands-share-action {\r\n        display: block;\r\n        width: 100%;\r\n        margin: 13px 0 9px;\r\n        padding: 12px 16px;\r\n        border: 2px solid #f6b23b;\r\n        border-radius: 11px;\r\n        background: #0b2b4f;\r\n        color: #fff;\r\n        font-weight: 800;\r\n        cursor: pointer;\r\n      }\r\n      .result-card .gg-strands-share-action:disabled {\r\n        opacity: 0.6;\r\n        cursor: wait;\r\n      }\r\n      .result-card .gg-strands-share-action:focus-visible {\r\n        outline: 3px solid #ffd36b;\r\n        outline-offset: 2px;\r\n      }\r\n    </style>\r\n  </head>\r\n  <body class=\"zatam-themed-game gita-strands-page\" data-page=\"games\">\r\n    <div id=\"navbar-mount\"></div>\r\n    <header class=\"strands-page-header\">\r\n      <h1>सूत्रम् suutram</h1>\r\n    </header>\r\n    <div id=\"root\"></div>\r\n    <script type=\"module\" src=\"./share-bridge.js\"><\/script>\r\n    <script type=\"module\" src=\"./src/main.tsx\"><\/script>\r\n    <script>\r\n      // Keep shared navigation at its existing portal URL in development and production.\r\n      // The game build must not bundle or replace the portal's shared navbar files.\r\n      const navbarLoader = document.createElement(\"script\");\r\n      navbarLoader.type = \"module\";\r\n      navbarLoader.src = new URL(\r\n        \"../../navbar/navbar-loader.js\",\r\n        document.baseURI,\r\n      ).href;\r\n      document.body.appendChild(navbarLoader);\r\n    <\/script>\r\n  </body>\r\n</html>\r\n", v = document.createElement("div");
+var _ = "<!doctype html>\r\n<html lang=\"en\">\r\n  <head>\r\n    <!-- Keep the game hidden until Firebase authentication is verified. -->\r\n    <style>\r\n      html:not(.gg-authenticated) {\r\n        visibility: hidden !important;\r\n      }\r\n    </style>\r\n    <script type=\"module\" src=\"../shared/auth-guard.js\"><\/script>\r\n    <meta charset=\"UTF-8\" />\r\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n    <meta name=\"theme-color\" content=\"#fffaf2\" />\r\n    <title>सूत्रम् suutram | Gita Zat.am</title>\r\n    <link rel=\"stylesheet\" href=\"../../css/global.css\" />\r\n    <link rel=\"stylesheet\" href=\"../shared/game-theme.css\" />\r\n    <style>\r\n      .result-card .gg-strands-share-action {\r\n        display: block;\r\n        width: 100%;\r\n        margin: 13px 0 9px;\r\n        padding: 12px 16px;\r\n        border: 2px solid #f6b23b;\r\n        border-radius: 11px;\r\n        background: #0b2b4f;\r\n        color: #fff;\r\n        font-weight: 800;\r\n        cursor: pointer;\r\n      }\r\n      .result-card .gg-strands-share-action:disabled {\r\n        opacity: 0.6;\r\n        cursor: wait;\r\n      }\r\n      .result-card .gg-strands-share-action:focus-visible {\r\n        outline: 3px solid #ffd36b;\r\n        outline-offset: 2px;\r\n      }\r\n    </style>\r\n  </head>\r\n  <body class=\"zatam-themed-game gita-strands-page\" data-page=\"games\">\r\n    <div id=\"navbar-mount\"></div>\r\n    <header class=\"strands-page-header\">\r\n      <h1>सूत्रम् suutram</h1>\r\n      <p>Connect adjacent letters to find words from the shloka.</p>\r\n    </header>\r\n    <div id=\"root\"></div>\r\n    <script type=\"module\" src=\"./share-bridge.js\"><\/script>\r\n    <!-- Do not mount React before the auth guard resolves. -->\r\n    <script type=\"module\">\r\n      await import(\"../shared/auth-guard.js\");\r\n      if (document.documentElement.classList.contains(\"gg-authenticated\")) {\r\n        await import(\"./src/main.tsx\");\r\n      }\r\n    <\/script>\r\n    <script>\r\n      // Keep shared navigation at its existing portal URL in development and production.\r\n      // The game build must not bundle or replace the portal's shared navbar files.\r\n      const navbarLoader = document.createElement(\"script\");\r\n      navbarLoader.type = \"module\";\r\n      navbarLoader.src = new URL(\r\n        \"../../navbar/navbar-loader.js\",\r\n        document.baseURI,\r\n      ).href;\r\n      document.body.appendChild(navbarLoader);\r\n    <\/script>\r\n  </body>\r\n</html>\r\n", v = document.createElement("div");
 v.id = "root", document.body.appendChild(v);
 var y = (0, c.createRoot)(v);
 function b(e) {
@@ -9290,6 +9291,7 @@ function b(e) {
 		bestScore: e.bestScore,
 		leaderboard: e.leaderboard ?? "",
 		submittingScore: e.submittingScore ?? !1,
+		showWordPoints: e.showWordPoints,
 		onReplay: e.onReplay,
 		onViewLeaderboard: e.onViewLeaderboard,
 		onBack: e.onBack,

@@ -62,9 +62,20 @@ test("the game requires Start Game before cards can be selected", () => {
   assert.match(source, /if \(!gameActive \|\| tutorialOpen\) return;/);
 });
 
+test("How to Play opens only from the help button and pauses an active timer", () => {
+  assert.doesNotMatch(source, /setBoardReadyToStart\(false\);\s*showTutorial\(\);/);
+  assert.match(html, /onclick="showTutorial\(\)"/);
+  assert.match(source, /timerWasRunningBeforeTutorial = Boolean\(timerId\);/);
+  assert.match(source, /if \(timerWasRunningBeforeTutorial\) resumeTimer\(\);/);
+});
+
+test("Arrange hides the unrelated Word Search row in its result popup", () => {
+  assert.match(source, /showWordPoints: false/);
+});
+
 test("the elapsed timer uses English numerals", () => {
   assert.equal(game().context.formatTime(65), "1:05");
-  assert.match(html, /id="timerValue" class="ordering-game-stat-value">0:00/);
+  assert.match(html, /id="timerValue" class="ordering-game-stat-value"[\s\S]*?>\s*0:00/);
 });
 
 test("completing every match records the actual verse ID in the score and calendar", async () => {

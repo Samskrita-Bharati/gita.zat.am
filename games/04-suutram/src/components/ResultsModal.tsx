@@ -13,6 +13,7 @@ type Props = {
   leaderboard: string;
   submittingScore: boolean;
   language: Language;
+  showWordPoints?: boolean;
 };
 
 export default function ResultsModal(props: Props) {
@@ -43,6 +44,7 @@ export default function ResultsModal(props: Props) {
           breakdown={breakdown}
           bestScore={props.bestScore}
           language={language}
+          showWordPoints={props.showWordPoints}
         />
 
         {props.leaderboard && (

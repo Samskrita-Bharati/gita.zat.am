@@ -14,6 +14,7 @@ type PopupOptions = {
     bestScore: number;
     leaderboard?: string;
     submittingScore?: boolean;
+    showWordPoints?: boolean;
     onReplay: () => void;
     onViewLeaderboard: () => void;
     onBack: () => void;
@@ -35,6 +36,7 @@ export function showScorePopup(options: PopupOptions) {
             bestScore={options.bestScore}
             leaderboard={options.leaderboard ?? ''}
             submittingScore={options.submittingScore ?? false}
+            showWordPoints={options.showWordPoints}
             onReplay={options.onReplay}
             onViewLeaderboard={options.onViewLeaderboard}
             onBack={options.onBack}
