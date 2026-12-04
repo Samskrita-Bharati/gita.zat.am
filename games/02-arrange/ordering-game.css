@@ -15,7 +15,6 @@ body.zatam-themed-game.zatam-ordering-game {
   padding: 14px 0 40px;
 }
 
-.ordering-theme-banner,
 .ordering-board-card,
 .ordering-progress-card {
   background: var(--white);
@@ -24,7 +23,31 @@ body.zatam-themed-game.zatam-ordering-game {
   box-shadow: var(--shadow-sm);
 }
 
+.ordering-page-header {
+  margin: 4px 0 14px;
+  color: var(--navy-dark);
+  text-align: center;
+}
+
+.ordering-page-header h1 {
+  margin: 0;
+  font: 700 clamp(2rem, 4vw, 2.45rem)/1.05 Georgia, "Times New Roman", serif;
+}
+
+.ordering-page-header h1 span {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", Georgia, serif;
+}
+
+.ordering-page-header p {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}
+
 .ordering-theme-banner {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,24 +56,10 @@ body.zatam-themed-game.zatam-ordering-game {
   padding: 14px 16px;
 }
 
-.ordering-theme-eyebrow {
-  display: block;
-  color: var(--accent-coral);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
-.ordering-theme-banner h1 {
-  margin: 2px 0 0;
+.ordering-theme-banner h2 {
+  margin: 0;
   color: var(--navy-dark);
-  font: 700 clamp(1.4rem, 3vw, 1.85rem)/1.2 Georgia, "Times New Roman", serif;
-}
-
-.ordering-theme-banner p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 1.05rem;
 }
 
 .ordering-help-button {
@@ -82,54 +91,18 @@ body.zatam-themed-game.zatam-ordering-game {
 }
 
 .ordering-status-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 36px;
-  padding-bottom: 8px;
-  border-bottom: 1px dashed var(--border);
+  min-height: 0;
 }
 
-.ordering-status-line small,
-.ordering-status-line strong {
+.ordering-load-status {
   display: block;
-}
-
-.ordering-status-line small {
+  margin: 0 0 10px;
   color: var(--muted);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.ordering-status-line strong {
-  color: var(--navy-dark);
-  font-size: 0.94rem;
-}
-
-.ordering-status-line > span {
-  max-width: 48%;
-  color: #276f98;
   font-size: 0.82rem;
-  font-weight: 700;
-  text-align: right;
 }
 
-.ordering-status-line > span:empty {
+.ordering-load-status:empty {
   display: none;
-}
-
-.ordering-start-action {
-  display: flex;
-  justify-content: center;
-  margin: 10px 0;
-}
-
-.ordering-start-action .zatam-game-btn {
-  width: 100%;
-  min-height: 42px;
-  border-radius: 9px;
 }
 
 .zatam-ordering-game .ordering-game-board-disabled {
@@ -411,11 +384,8 @@ body.zatam-themed-game.zatam-ordering-game {
 }
 
 @media (max-width: 560px) {
-  .ordering-theme-banner { align-items: flex-start; }
-  .ordering-theme-banner h1 { font-size: 1.45rem; }
-  .ordering-theme-banner p { font-size: 0.82rem; }
-  .ordering-status-line { align-items: flex-start; flex-direction: column; }
-  .ordering-status-line > span { max-width: 100%; text-align: left; }
+  .ordering-page-header h1 { font-size: 1.8rem; }
+  .ordering-page-header p { font-size: 0.82rem; }
   .zatam-ordering-game #content.ordering-game-board { grid-template-columns: minmax(0, 1fr); }
   .ordering-sidebar { grid-template-columns: minmax(0, 1fr); }
 }

@@ -34,6 +34,7 @@
       var correctCards = 0;
       var gameHintElement;
       var verseProgressElement;
+      var verseTitleElement;
       var scoreElement;
       var timerElement;
       var matchesElement;
@@ -95,17 +96,12 @@
           matchesElement.textContent = correctCards + " / " + words.length;
       }
 
-      function setBoardReadyToStart(ready) {
+      function setBoardActive(active) {
         var board = document.getElementById("content");
-        var startButton = document.getElementById("startGameButton");
 
         if (board) {
-          board.classList.toggle("ordering-game-board-disabled", !ready);
-          board.setAttribute("aria-disabled", String(!ready));
-        }
-        if (startButton) {
-          startButton.disabled = ready;
-          startButton.textContent = ready ? "Game in progress" : "Start Game";
+          board.classList.toggle("ordering-game-board-disabled", !active);
+          board.setAttribute("aria-disabled", String(!active));
         }
       }
 
@@ -116,8 +112,8 @@
         hasStarted = false;
         if (window.orderingGameScore)
           window.orderingGameScore.start(dailyVerse);
-        setBoardReadyToStart(true);
-        updateGameHint("Your timer starts with your first move.");
+        setBoardActive(true);
+        startTimer();
 
         var firstCard = document.querySelector("#cardPile > div");
         if (firstCard) firstCard.focus();
@@ -232,11 +228,11 @@
       }
 
       function updateVerseProgress() {
-        if (!verseProgressElement) return;
-
-        verseProgressElement.textContent = dailyVerse
+        var reference = dailyVerse
           ? dailyVerse.ch + "." + dailyVerse.vn
           : "—";
+        if (verseProgressElement) verseProgressElement.textContent = reference;
+        if (verseTitleElement) verseTitleElement.textContent = "Shloka " + reference;
       }
 
       function goToNextVerse() {
@@ -328,6 +324,7 @@
         if (!dailyVerse || !words.length) return;
         gameHintElement = document.getElementById("gameHint");
         verseProgressElement = document.getElementById("verseProgress");
+        verseTitleElement = document.getElementById("verseTitle");
         scoreElement = document.getElementById("scoreValue");
         timerElement = document.getElementById("timerValue");
         matchesElement = document.getElementById("matchesValue");
@@ -427,7 +424,7 @@
             });
         }
         shuffle();
-        setBoardReadyToStart(false);
+        startGame();
       }
 
       function matchCardToSlot(slot, card) {
@@ -493,12 +490,15 @@
     <div id="navbar-mount"></div>
 
     <main class="zatam-game-shell ordering-game-shell">
-      <header class="ordering-theme-banner">
+      <header class="ordering-page-header">
         <div>
-          <span class="ordering-theme-eyebrow">क्रमक्रीडा · ARRANGE</span>
-          <h1>Arrange</h1>
-          <p>Put each part of the selected shloka back in its proper order.</p>
+          <h1><span lang="sa">क्रमक्रीडा</span> Arrange</h1>
+          <p>Put each shloka part back in its proper order.</p>
         </div>
+      </header>
+
+      <section class="ordering-theme-banner" aria-label="Selected shloka">
+        <h2 id="verseTitle">Loading shloka…</h2>
         <button
           class="ordering-help-button"
           type="button"
@@ -507,29 +507,14 @@
         >
           ?
         </button>
-      </header>
+      </section>
 
       <div class="ordering-game-grid">
         <section class="ordering-board-card">
           <div class="ordering-status-line">
-            <div>
-              <small>CURRENT MESSAGE</small>
-              <strong id="dailyGameStatus" role="status"
-                >Loading shloka…</strong
-              >
-            </div>
-            <span id="gameHint" role="status" aria-live="polite"></span>
-          </div>
-
-          <div class="ordering-start-action">
-            <button
-              id="startGameButton"
-              class="zatam-game-btn zatam-game-btn-primary"
-              type="button"
-              onclick="startGame()"
+            <span id="dailyGameStatus" class="ordering-load-status" role="status"
+              >Loading shloka…</span
             >
-              Start Game
-            </button>
           </div>
 
           <section

@@ -56,10 +56,10 @@ test("a matched number card keeps the shloka word underneath it", () => {
   assert.equal(slot.contents[1], card);
 });
 
-test("the game requires Start Game before cards can be selected", () => {
-  assert.match(html, /id="startGameButton"[\s\S]*?>\s*Start Game/);
-  assert.match(source, /gameActive = false;/);
-  assert.match(source, /if \(!gameActive \|\| tutorialOpen\) return;/);
+test("the game starts after its shloka has loaded", () => {
+  assert.doesNotMatch(html, /id="startGameButton"/);
+  assert.match(source, /shuffle\(\);\s*startGame\(\);/);
+  assert.match(source, /setBoardActive\(true\);\s*startTimer\(\);/);
 });
 
 test("How to Play opens only from the help button and pauses an active timer", () => {
