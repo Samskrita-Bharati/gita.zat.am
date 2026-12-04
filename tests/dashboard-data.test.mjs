@@ -23,16 +23,12 @@ test('scores are read from Global history without changing score logic', () => {
   assert.equal(attempts[0].gameName, 'Arrange');
   assert.equal(attempts[1].gameId, 'unknown');
 });
-test('future games appear automatically when visit event arrives', () => {
-  const games = summarizeGames([{id:'018-as',name:'Arrange'}], [
-    {gameId:'new-game',gameName:'New Game'},
-    {gameId:'new-game',gameName:'New Game'},
-    {gameId:'018-as'},
-  ], [{gameId:'018-as',gameName:'Arrange',score:90}]);
-  assert.equal(games[0].id,'new-game');
-  assert.equal(games[0].visits,2);
-  assert.equal(games[1].scores,1);
-  assert.equal(games[1].scoreTotal,90);
+test('catalog names combine visits and scores using their respective IDs', () => {
+  const games = summarizeGames([{id:'04-letterLink',name:'Letter Link',gameCode:'strands'}], [
+    {gameId:'04-letterLink',gameName:'Old title'},
+    {gameId:'04-suutram',gameName:'Old game'},
+  ], [{gameId:'strands',gameName:'Old score name',score:90}, {gameId:'strands',score:70}, {gameId:'unknown',score:50}]);
+  assert.deepEqual(games, [{id:'04-letterLink',name:'Letter Link',visits:1,scores:2,scoreTotal:160}]);
 });
 test('unknown games and empty data are handled', () => {
   assert.deepEqual(summarizeGames([],[],[]), []);

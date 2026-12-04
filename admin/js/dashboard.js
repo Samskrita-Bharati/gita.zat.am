@@ -297,6 +297,7 @@ const catalog = menu
       String(item.dir || "").match(/(?:^|\/)games\/([a-zA-Z0-9_-]+)/)?.[1] ||
       "",
     name: String(item.title || "").trim(),
+    gameCode: String(item.gameCode || ""),
   }))
   .filter((item) => item.id);
 

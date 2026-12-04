@@ -50,20 +50,22 @@ export function extractAttempts(globalHistorySnapshots, sinceMs) {
 
 export function summarizeGames(catalog, visits, attempts) {
   const games = new Map();
-  for (const { id, name } of catalog) {
-    if (id) games.set(id, { id, name, visits: 0, scores: 0, scoreTotal: 0 });
+  const byGameCode = new Map();
+  for (const { id, name, gameCode } of catalog) {
+    if (!id) continue;
+    const game = { id, name, visits: 0, scores: 0, scoreTotal: 0 };
+    games.set(id, game);
+    if (gameCode) byGameCode.set(gameCode, game);
   }
   for (const visit of visits) {
-    const id = visit.gameId;
-    if (typeof id !== 'string' || !id) continue;
-    if (!games.has(id)) games.set(id, { id, name: visit.gameName || id, visits: 0, scores: 0, scoreTotal: 0 });
-    games.get(id).visits += 1;
+    const game = games.get(visit.gameId);
+    if (game) game.visits += 1;
   }
   for (const attempt of attempts) {
-    const id = attempt.gameId;
-    if (!games.has(id)) games.set(id, { id, name: attempt.gameName || id, visits: 0, scores: 0, scoreTotal: 0 });
-    games.get(id).scores += 1;
-    games.get(id).scoreTotal += attempt.score;
+    const game = byGameCode.get(attempt.gameId);
+    if (!game) continue;
+    game.scores += 1;
+    game.scoreTotal += attempt.score;
   }
   return [...games.values()].sort((a, b) => b.visits - a.visits || b.scores - a.scores || a.name.localeCompare(b.name));
 }
