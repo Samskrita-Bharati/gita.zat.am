@@ -3,57 +3,57 @@ import { initializeShlokasToday } from "./shlokasToday/shlokasToday.js";
 export const menu = [
   {
     id: 1,
-    gameCode: "fw", // gameCode for score submiting in firebase
     title: "Word Search - अन्वेषणक्रीडा",
     pickerLabel: "Search",
     dir: "games/01-wordSearch/index.html",
     cover: "./games/01-wordSearch/cover.svg",
     desc: `Find Sanskrit words in the grid.`,
+    gameCode: "fw", // gameCode for score submiting in firebase
   },
   {
     id: 2,
-    gameCode: "018-as", // gameCode for score submiting in firebase
     title: "Arrange - क्रमक्रीडा",
     pickerLabel: "Arrange",
     dir: "games/02-arrange",
     cover: "./games/02-arrange/cover.svg",
     desc: ` Order the words of a सुभाषितम्  in correct sequence!`,
+    gameCode: "018-as", // gameCode for score submiting in firebase
   },
   {
     id: 3,
-    gameCode: "057-gita-typing", // gameCode for score submiting in firebase
     title: "Gita Typing - टङ्कनक्रीडा",
     pickerLabel: "Typing",
     dir: "games/07-gitaTyping",
     cover: "./games/07-gitaTyping/cover.svg",
     desc: `Practice typing on English (Harvard-Kyoto) transliteration of the shlokas from Bhagavad Gita`,
+    gameCode: "057-gita-typing", // gameCode for score submiting in firebase
   },
   {
     id: 4,
-    gameCode: "strands", // gameCode for score submiting in firebase
-    title: "Letter link - सूत्रक्रीडा",
+    title: "Letter Link - सूत्रक्रीडा",
     pickerLabel: "Link",
     dir: "games/04-letterLink",
     cover: "./games/04-letterLink/cover.svg",
     desc: "Connect Sanskrit letters to discover hidden words from the shloka.",
+    gameCode: "strands", // gameCode for score submiting in firebase
   },
   {
     id: 5,
-    gameCode: "059-fitb", // gameCode for score submiting in firebase
-    title: "Fill in the Blank - पूर्तिक्रीडा",
+    title: "Fill in The Blank - पूर्तिक्रीडा",
     pickerLabel: "Fill",
     dir: "games/05-fillBlank",
     cover: "./games/05-fillBlank/cover.svg",
     desc: `Complete the daily shloka by filling in the missing words.`,
+    gameCode: "059-fitb", // gameCode for score submiting in firebase
   },
   {
     id: 6,
-    gameCode: "z18", // gameCode for score submiting in firebase
     title: "Word Scramble - व्यत्यासक्रीडा",
     pickerLabel: "Scramble",
     dir: "games/06-wordScramble",
     cover: "./games/06-wordScramble/cover.svg",
     desc: `Unscramble Sanskrit vocabulary.`,
+    gameCode: "z18", // gameCode for score submiting in firebase
   }
 ];
 

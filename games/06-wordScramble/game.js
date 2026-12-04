@@ -352,7 +352,7 @@ try {
     gameId: "z18",
     gameName: "Word Scramble",
     levelId: String(verse.id),
-    levelName: `Shloka ${verse.id}`,
+    levelName: `Shloka ${verse.ch}.${verse.vn}`,
   });
   $("reveal").disabled = false;
   nextWord();

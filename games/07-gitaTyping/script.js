@@ -296,7 +296,7 @@ async function finishRound() {
     if (gameData.scorer) {
       const result = await gameData.scorer.submitGameScore(score, {
         levelId: round.date,
-        levelName: `Daily Typing · ${round.date}`,
+        levelName: `Shloka ${verseReference}`,
         metrics: {
           mistakes,
           puzzleDate: round.date,

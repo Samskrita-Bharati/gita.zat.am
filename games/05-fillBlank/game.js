@@ -318,6 +318,8 @@ async function finish(outcome) {
       elapsedMs,
       completedAt,
       outcome,
+      levelId: String(source.verse.id),
+      levelName: `Shloka ${source.verse.ch}.${source.verse.vn}`,
     });
 
     if (saved.saved) {
@@ -429,7 +431,7 @@ async function finish(outcome) {
       score: finalScore,
       gameId: "059-fitb",
       gameName: "Fill in the Blank",
-      levelName: "Shloka challenge",
+      levelName: `Shloka ${source.verse.ch}.${source.verse.vn}`,
     });
   } catch (error) {
     console.error(

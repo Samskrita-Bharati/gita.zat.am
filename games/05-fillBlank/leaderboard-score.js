@@ -90,6 +90,8 @@ export async function saveDailyImprovement({
   elapsedMs,
   completedAt,
   outcome,
+  levelId,
+  levelName,
 }) {
   await prepareLeaderboard();
 
@@ -215,8 +217,8 @@ export async function saveDailyImprovement({
       uid,
       gameId: GAME_ID,
       gameName: GAME_NAME,
-      levelId: null,
-      levelName: null,
+      levelId,
+      levelName,
       result: outcome === "won" ? "completed" : outcome,
       completedAt,
       elapsedSeconds,
