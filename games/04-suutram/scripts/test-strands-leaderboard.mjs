@@ -14,7 +14,7 @@ assert.deepEqual(await Promise.all([run.submit(breakdown, 245), run.submit(break
 assert.deepEqual(calls, [
   {
   gameId: 'strands',
-  gameName: 'Gita Strands',
+  gameName: 'Letter link',
   levelId: '2.11-4x4',
   levelName: 'Shloka 2.11 – 4×4',
 },[90, { metrics: { shlokaId: 58, playSeconds: 64, hints: 1, rawScore: 220, maxRawScore: 245 } }],

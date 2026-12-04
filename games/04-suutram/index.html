@@ -1,59 +1,26 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Hidden before first paint; authentication guard reveals authorized pages. -->
-    <style>
-      html:not(.gg-authenticated) {
-        visibility: hidden !important;
-      }
-    </style>
-    <script type="module" src="../shared/auth-guard.js"></script>
+    <!-- Keep the game hidden until Firebase authentication is verified. -->
+    <style>html:not(.gg-authenticated){visibility:hidden!important}</style>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fffaf2" />
-    <title>सूत्रम् suutram | Gita Zat.am</title>
-
-    <style>
-      .result-card .gg-strands-share-action {
-        color: #fff;
-        cursor: pointer;
-        background: #0b2b4f;
-        border: 2px solid #f6b23b;
-        border-radius: 11px;
-        width: 100%;
-        margin: 13px 0 9px;
-        padding: 12px 16px;
-        font-weight: 800;
-        display: block;
-      }
-      .result-card .gg-strands-share-action:disabled {
-        opacity: 0.6;
-        cursor: wait;
-      }
-      .result-card .gg-strands-share-action:focus-visible {
-        outline-offset: 2px;
-        outline: 3px solid #ffd36b;
-      }
-    </style>
-    <script
-      type="module"
-      crossorigin
-      src="../../games/04-suutram/built/index.dev-DcSdtYXc.js"
-    ></script>
-    <link
-      rel="stylesheet"
-      crossorigin
-      href="../../games/04-suutram/built/index-D96ACROs.css"
-    />
+    <title>सूत्रक्रीडा - Letter link | Gita Zat.am</title>
+    <style>.result-card .gg-strands-share-action{color:#fff;cursor:pointer;background:#0b2b4f;border:2px solid #f6b23b;border-radius:11px;width:100%;margin:13px 0 9px;padding:12px 16px;font-weight:800;display:block}.result-card .gg-strands-share-action:disabled{opacity:.6;cursor:wait}.result-card .gg-strands-share-action:focus-visible{outline-offset:2px;outline:3px solid #ffd36b}</style>
+    <script type="module" crossorigin src="../../games/04-suutram/built/index.dev-1Hw9xov6.js"></script>
+    <link rel="modulepreload" crossorigin href="../../games/04-suutram/built/auth-guard-Cro0xfeD.js">
+    <link rel="modulepreload" crossorigin href="../../games/04-suutram/built/preload-helper-BaNbYf_w.js">
+    <link rel="stylesheet" crossorigin href="../../games/04-suutram/built/index-BTQNU6Uj.css">
   </head>
   <body class="zatam-themed-game gita-strands-page" data-page="games">
     <div id="navbar-mount"></div>
     <header class="strands-page-header">
-      <h1>सूत्रम् suutram</h1>
+      <h1>सूत्रक्रीडा - Letter link</h1>
       <p>Connect adjacent letters to find words from the shloka.</p>
     </header>
-    <div id="root"></div>
-
+    <div id="root"></div>
+    <!-- Do not mount React before the auth guard resolves. -->
     <script>
       // Keep shared navigation at its existing portal URL in development and production.
       // The game build must not bundle or replace the portal's shared navbar files.
