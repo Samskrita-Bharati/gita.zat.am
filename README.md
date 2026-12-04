@@ -109,6 +109,6 @@ Individual tests may have existing failures (for example, one referral test stil
 - Verify Firestore rules, indexes, and Worker permissions before changing shared data contracts.
 - **Shared-feature documentation:** [Authentication](auth/README.md) · [Scoring / Share Score](games/shared/README.md) · [Leaderboard](leaderboard/README.md) · [Referrals](referrals/README.md) · [Admin dashboard](admin/README.md) · [Analytics](analytics/README.md).
 - **Backend documentation:** [Referral Worker](cloudflare/gg-referral-worker/README.md) · [Avatar Worker](cloudflare/gg-avatar-worker/README.md).
-- **Existing game documentation (maintained by game contributors):** [Arrange Shloka](games/02-arrange/README.md) · [Suutram](games/04-suutram/README.md) · [Word Scramble](games/06-wordScramble/README.md).
+- **Existing game documentation (maintained by game contributors):** [Arrange Shloka](games/02-arrange/README.md) · [Suutram](games/04-letterLink/README.md) · [Word Scramble](games/06-wordScramble/README.md).
 
 **Documentation template:** [docs/README-TEMPLATE.md](docs/README-TEMPLATE.md). Game owners can use it for their own READMEs.

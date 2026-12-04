@@ -108,7 +108,7 @@ No game-specific npm installation or build command is required.
 - **Navbar:** [navbar-loader.js](../../navbar/navbar-loader.js).
 - **Result popup:** [score-popup.js](../shared/popup-built/score-popup.js) and [sanskrit-strands.css](../shared/popup-built/sanskrit-strands.css).
 - **Score sharing:** [score-share.js](../shared/score-share.js).
-- **Share bridge:** [share-bridge.js](../04-suutram/share-bridge.js).
+- **Share bridge:** [share-bridge.js](../04-letterLink/share-bridge.js).
 
 **Configuration:**
 

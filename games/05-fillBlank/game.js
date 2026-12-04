@@ -21,7 +21,7 @@ import {
   saveDailyImprovement,
 } from "./leaderboard-score.js";
 
-import "../04-suutram/share-bridge.js"
+import "../04-letterLink/share-bridge.js"
 
 window.showScorePopup = showScorePopup;
 window.closeScorePopup = closeScorePopup;

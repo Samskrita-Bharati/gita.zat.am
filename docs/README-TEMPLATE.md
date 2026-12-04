@@ -100,7 +100,7 @@ Use repository-relative links for other documentation and files where useful.
 
 ## Team usage notes (remove this section from finished READMEs)
 
-1. Put one `README.md` in each game or major feature directory, for example `games/04-suutram/README.md`, `games/06-wordScramble/README.md`, `leaderboard/README.md`, or `referrals/README.md`. Do not create separate README files for every tiny utility.
+1. Put one `README.md` in each game or major feature directory, for example `games/04-letterLink/README.md`, `games/06-wordScramble/README.md`, `leaderboard/README.md`, or `referrals/README.md`. Do not create separate README files for every tiny utility.
 2. Keep the overview and setup instructions short. Put lengthy architecture details in another document and link to it.
 3. Mark non-applicable *optional* sections as N/A or remove them. Do not invent steps, commands, modules, or test results.
 4. Test the local setup steps before merging; update the README whenever functionality or requirements change.

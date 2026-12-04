@@ -2,8 +2,8 @@
 
 - **Maintainer** Mehakdeep Kaur (@Macdeep2005)
 - **Status** Active
-- **Location** `games/04-suutram/`
-- **Live page** [Play Letter link](https://gg.zat.am/games/04-suutram/)
+- **Location** `games/04-letterLink/`
+- **Live page** [Play Letter link](https://gg.zat.am/games/04-letterLink/)
 
 ## Overview
 
@@ -34,12 +34,12 @@ Letter link is a Sanskrit word-connection game for the Bhagavad Gita portal. Pla
 Use Node.js 22.18+ within the 22.x series or Node.js 24, npm, and a modern browser with `Intl.Segmenter`.
 
 ```bash
-cd games/04-suutram
+cd games/04-letterLink
 npm ci
 npm run dev
 ```
 
-Open [the local game](http://localhost:8443/games/04-suutram/?id=1). Use the port printed by Vite if it differs. Sign in with a test account when verifying leaderboard submissions.
+Open [the local game](http://localhost:8443/games/04-letterLink/?id=1). Use the port printed by Vite if it differs. Sign in with a test account when verifying leaderboard submissions.
 
 ## Important files
 
@@ -63,7 +63,7 @@ Open [the local game](http://localhost:8443/games/04-suutram/?id=1). Use the por
 
 ### Automated tests
 
-From `games/04-suutram`, run:
+From `games/04-letterLink`, run:
 
 ```bash
 npm run test:ci

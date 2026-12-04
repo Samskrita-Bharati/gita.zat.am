@@ -39,7 +39,7 @@ import {
   showCompletedScoreShare,
   clearCompletedScoreShare,
 } from "../shared/score-share.js";
-import "../04-suutram/share-bridge.js";
+import "../04-letterLink/share-bridge.js";
 
 let gameData;
 let round;
