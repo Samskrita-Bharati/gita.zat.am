@@ -16,6 +16,18 @@
   min-width: 0;
 }
 
+#fwGameShell .hint-helps {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12.32px;
+  font-weight: 400;
+  line-height: 20.328px;
+  color: rgb(104, 119, 137);
+  text-align: left;
+  margin: -1px 0 0;
+  padding: 0;
+}
+
+
 #fwGameShell .fw-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.3fr) minmax(280px, 1fr);
@@ -524,9 +536,11 @@
 #fwGameShell #gridParent {
   padding-top: 4px;
 }
+
+
 /* 
 #fwGameShell #level a[aria-current="true"] {
   background: var(--navy);
   color: var(--white);
 } 
-/*
+*/
