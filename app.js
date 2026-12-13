@@ -20,15 +20,6 @@ export const menu = [
     gameCode: "018-as", // gameCode for score submiting in firebase
   },
   {
-    id: 3,
-    title: "Gita Typing - टङ्कनक्रीडा",
-    pickerLabel: "Typing",
-    dir: "games/07-gitaTyping",
-    cover: "./games/07-gitaTyping/cover.svg",
-    desc: `Practice typing on English (Harvard-Kyoto) transliteration of the shlokas from Bhagavad Gita`,
-    gameCode: "057-gita-typing", // gameCode for score submiting in firebase
-  },
-  {
     id: 4,
     title: "Letter Link - सूत्रक्रीडा",
     pickerLabel: "Link",
@@ -54,6 +45,15 @@ export const menu = [
     cover: "./games/06-wordScramble/cover.svg",
     desc: `Unscramble Sanskrit vocabulary.`,
     gameCode: "z18", // gameCode for score submiting in firebase
+  },
+  {
+    id: 7,
+    title: "Gita Typing - टङ्कनक्रीडा",
+    pickerLabel: "Typing",
+    dir: "games/07-gitaTyping",
+    cover: "./games/07-gitaTyping/cover.svg",
+    desc: `Practice typing on English (Harvard-Kyoto) transliteration of the shlokas from Bhagavad Gita`,
+    gameCode: "057-gita-typing", // gameCode for score submiting in firebase
   }
 ];
 
