@@ -493,7 +493,7 @@ function initInfoDialog() {
   aboutButton.addEventListener("click", function () {
     const placeholder = document.createElement("p");
     placeholder.className = "info-game-intro";
-    placeholder.textContent = "TBD";
+    placeholder.innerHTML = "गीता gamified by शतम् 🧩 gg.zat.am <br> E-mail 📧 gita@sbusa.org";
     openDialog("About", placeholder, document.createElement("div"));
   });
 
