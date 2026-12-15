@@ -115,7 +115,7 @@
             </div>
           </section>
           <!-- Time: — · Score: —</div> -->
-          <!-- <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a> -->
+          <a id="fwNext" class="zatam-game-btn" hidden>Next difficulty</a>
 
           <!-- <div id="finishMessage">।। शुभमस्तु ।।</div> -->
 
@@ -616,6 +616,7 @@
           drawGrid();
 
           let validBoard = false;
+          while (N_WORDS_TO_FIND > 0 && !validBoard){
           for (let attempt = 0; attempt < 100 && !validBoard; attempt++) {
             $("#grid td").empty();
             placedWords.length = 0;
@@ -628,11 +629,9 @@
           }
 
           if (!validBoard) {
-            $("#grid").empty();
-            liveScoreEl.textContent =
-              "Unable to generate a puzzle. Select Retry to try again.";
-            return false;
+            N_WORDS_TO_FIND--;
           }
+        }
 
           countAnswers();
           renderDiscoveries();
