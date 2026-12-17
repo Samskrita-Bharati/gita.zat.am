@@ -1,4 +1,4 @@
-import { getShlokaTextFromUrl, splitShlokaWords } from '../../../shared/shloka-utils.js';
+import { getShlokaVerseFromUrl, splitShlokaWords } from '../../../shared/shloka-utils.js';
 import { cleanShlokaText } from '../../../../shlokasToday/shlokasToday.js';
 import type { ThemeData } from '../types/gameTypes';
 import { eligibleWords } from '../utils/graphemes.ts';
@@ -69,10 +69,13 @@ export function buildGitaPuzzle(verse: ShlokaContent, size: BoardSize = 4): Gita
 }
 
 export async function loadShlokaContent(search = window.location.search): Promise<ShlokaContent> {
-  const text = await getShlokaTextFromUrl(search);
-  if (text === null) throw new Error('No shloka is available under the portal schedule yet.');
-  const records = await loadRecords();
-  const selected = resolveRecord(records, text);
+  
+  const selected = await getShlokaVerseFromUrl(search);
+  if (!selected || typeof selected.txt !=='string') {
+    throw new Error('No shloka is available under the portal schedule yet.');
+}
+  const text = cleanShlokaText(selected.txt);
+  // const selected = resolveRecord(records, text);
   return {
     id: selected.id, chapter: selected.ch, verse: selected.vn, text,
     words: splitShlokaWords(text),

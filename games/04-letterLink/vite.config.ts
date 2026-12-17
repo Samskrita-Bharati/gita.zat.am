@@ -40,6 +40,22 @@ export default defineConfig({
     assetsDir: 'games/04-letterLink/built',
     rollupOptions: {
       input: `${gameDirectory}index.dev.html`,
+      makeAbsoluteExternalsRelative: false,
+
+      external: [
+        '../../../shared/shloka-utils.js',
+        '../../../../shlokasToday/shlokasToday.js',
+      ],
+
+      output: {
+        paths: {
+        '../../../shared/shloka-utils.js':
+        '../../shared/shloka-utils.js',
+        
+        '../../../../shlokasToday/shlokasToday.js':
+        '../../../shlokasToday/shlokasToday.js',
+        },
+      },
     },
   },
   preview: { port: 8443, open: '/games/04-letterLink/' },
