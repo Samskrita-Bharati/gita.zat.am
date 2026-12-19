@@ -317,6 +317,7 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 .typing-shell {
   width: min(928px, calc(100% - 24px));
   max-width: none;
+  padding-top: 14px;
 }
 
 .typing-verse-bar,
@@ -329,13 +330,18 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 }
 
 .typing-verse-bar {
-  margin-bottom: 0.75rem;
-  padding: 0.75rem 1rem;
+  margin-bottom: 10px;
+  padding: 7px 12px;
+  min-height: 50px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
 }
 
 #reference {
   margin: 0;
   color: var(--navy-dark);
+  font: 700 1.22rem/1.3 "Noto Sans Devanagari", "Nirmala UI", sans-serif;
 }
 
 #typingDate {
@@ -363,7 +369,7 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 .typing-layout .typing-card,
 .typing-panel {
   min-width: 0;
-  padding: 1rem;
+  padding: 12px;
 }
 
 .typing-board-header {
@@ -375,7 +381,10 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 .typing-panel h2 {
   margin: 0;
   color: var(--navy-dark);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: normal;
+  margin: 0 0 8px;
 }
 
 .typing-word-badge {
@@ -401,27 +410,31 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 .typing-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  gap: 8px;
+  margin: 0;
 }
 
 .typing-stats > div {
-  padding: 0.6rem;
+  padding: 6px 8px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 9px;
   background: var(--cream);
 }
 
 .typing-stats dt {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0 0 5px;
 }
 
 .typing-stats dd {
-  margin: 0.2rem 0 0;
+  margin: 0;
   color: var(--navy-dark);
   font-size: 1.1rem;
   font-weight: 800;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
@@ -437,6 +450,10 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
   color: var(--muted);
 }
 
+.typing-shell .zatam-game-header {
+  margin-bottom: 16px;
+}
+
 @media (max-width: 740px) {
   .typing-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -446,5 +463,13 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
 .typing-shell .typing-game-title {
   margin: 0;
   color: var(--navy-dark);
-  font: 700 clamp(1rem, 3.6vw, 2rem)/1.12 Georgia, "Times New Roman", serif;
+  font: 700 clamp(1rem, 3.6vw, 2.35rem)/1.12 Georgia, "Times New Roman", serif;
+}
+
+.typing-shell .zatam-game-subtitle {
+  margin: 0 auto;
+  padding: 0;
+  color: var(--navy-dark);
+  font-size: 1rem;
+  line-height: 1.65;
 }
