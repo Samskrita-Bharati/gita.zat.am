@@ -419,7 +419,7 @@ body:has(.typing-shell) .result-card .score-breakdown > div:nth-child(4) {
   border: 1px solid var(--border);
   border-radius: 9px;
   background: var(--cream);
-}
+} 
 
 .typing-stats dt {
   color: var(--muted);
