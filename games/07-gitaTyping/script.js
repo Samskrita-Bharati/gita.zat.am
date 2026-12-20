@@ -86,19 +86,18 @@ function getTypingVerse(verse, typing) {
   const chapterIndex = verse.ch - 1;
   const isChapterZero = verse.ch === 0;
   const isChapter13Opening = verse.ch === 13 && verse.vn === 1;
-
+  const textIndex = verse.vn - (verse.ch === 13 ? 2 : 1);
   // The typing text omits Chapter 13's opening verse.
   // The English translation includes it.
-  const textIndex = verse.vn - (verse.ch === 13 ? 2 : 1);
   
   let text; 
    
   if(isChapterZero){
     text = verse.trans;
   } else if (isChapter13Opening){
-    "arjuna uvAca, prakRtiM puruSaM caiva kSetraM kSetrajJameva ca, etadveditumicchAmi jJAnaM jJeyaM ca kezava"
+    text = "arjuna uvAca, prakRtiM puruSaM caiva kSetraM kSetrajJameva ca, etadveditumicchAmi jJAnaM jJeyaM ca kezava"
   } else{
-    typing.shlokas[chapterIndex]?.[textIndex];
+    text = typing.shlokas[chapterIndex]?.[textIndex];
   }
   if (typeof text !== "string" || !text.trim()) {
     throw new Error(`Typing text is unavailable for ${verseLabel(verse)}.`);
