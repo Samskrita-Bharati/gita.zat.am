@@ -12,13 +12,13 @@ Word Scramble is a Bhagavad Gita word puzzle for GG players. Players rearrange S
 ## Main features
 
 - Selects up to five eligible words from the chosen shloka and presents them in random order.
-- Supports dragging tiles or selecting two tiles to swap, with progress and move counts.
+- Supports dragging tiles into place or selecting a tile and its destination, with progress and move counts.
 - Offers a reveal option, a score breakdown, leaderboard submission, and score sharing.
 
 ## How it works
 
 1. Sign in with a verified account and open the game. The page loads a shloka and chooses eligible words.
-2. Swap tiles to arrange the current word. A correctly arranged word advances to another randomly selected word.
+2. Rearrange tiles to form the current word. A correctly arranged word advances to another randomly selected word.
 3. Use **Complete for me** to reveal the current word if needed.
 4. After every selected word is solved or revealed, view the result and leaderboard submission status. The result offers replay, leaderboard, and home navigation; the shared score feature also makes the completed result available to share.
 
@@ -26,9 +26,9 @@ Word Scramble is a Bhagavad Gita word puzzle for GG players. Players rearrange S
 
 - **Goal:** Rearrange the Sanskrit grapheme tiles to form each selected word from the shloka.
 - **Shloka/levels:** The shared shloka utility uses the `id` query parameter when permitted by the daily schedule; without a valid ID it uses the first shloka scheduled for today. See [shloka-utils.js](../shared/shloka-utils.js) for fallback and schedule rules. Up to five words with 2–99 graphemes are selected; these limits are set in [config.js](config.js).
-- **Controls:** Drag one tile onto another, or select two tiles to swap them. Tiles are buttons and can also be selected with the keyboard.
+- **Controls:** Drag a tile onto another, or select a tile and then its destination, to move it into that position and shift the intervening tiles. Tiles are buttons and can also be selected with the keyboard.
 - **Hints, penalties and timer:** **Complete for me** reveals the current word at a cost of 20 points. Elapsed time is recorded for the result and leaderboard but does not reduce the score.
-- **Scoring:** Start at 100; each extra move costs 2 points and each revealed word costs 20 points, with a minimum of 0. `extraMoves = max(0, totalMoves - totalLetters)`, where `totalLetters` is the sum of graphemes in the selected words. `totalMoves` includes actual swaps plus the grapheme count of each revealed word; the displayed move counter shows actual swaps only. The score is calculated with [game-score.js](../shared/game-score.js).
+- **Scoring:** Start at 100; each extra move costs 2 points and each revealed word costs 20 points, with a minimum of 0. `extraMoves = max(0, totalMoves - totalLetters)`, where `totalLetters` is the sum of graphemes in the selected words. `totalMoves` includes tile moves plus the grapheme count of each revealed word; the displayed move counter shows tile moves only. The score is calculated with [game-score.js](../shared/game-score.js).
 - **Completion:** Solving or revealing all selected words opens the shared score popup.
 - **Leaderboard/Share Score:** On completion, the game attempts to submit the score under game ID `z18` through [game-score.js](../shared/game-score.js), which prepares the completed result for [score sharing](../shared/score-share.js). [share-bridge.js](share-bridge.js) adds a share action to matching result dialogs.
 
@@ -77,7 +77,7 @@ Not Available
 ### Manual checks
 
 - [ ] A verified user can open the game; a signed-out user is redirected to login.
-- [ ] The shloka and words load, and tiles can be swapped by dragging and by selecting two tiles.
+- [ ] The shloka and words load; dragging a tile or selecting it and a destination shifts intervening tiles in either direction.
 - [ ] A solved word advances; revealing a word updates progress and the reveal count.
 - [ ] Completing all words displays the expected score and leaderboard submission status.
 - [ ] Replay, leaderboard, home, and score sharing work.

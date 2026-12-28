@@ -27,7 +27,7 @@ const state = {
   done: false,
 };
 let verse;
-let swapping = false;
+let rearranging = false;
 const startedAt = Date.now();
 
 function sizeTiles() {
@@ -108,12 +108,13 @@ function render() {
 }
 let suppressClick = false;
 function pointerDown(event) {
-  if (event.button !== 0 || state.done || swapping) return;
+  if (event.button !== 0 || state.done || rearranging) return;
   const button = event.currentTarget;
   const from = Number(button.dataset.index);
   const startX = event.clientX,
     startY = event.clientY;
-  const boardRect = button.closest(".scramble-board").getBoundingClientRect();
+  const board = button.closest(".scramble-board");
+  const boardRect = board.getBoundingClientRect();
   const tileRect = button.getBoundingClientRect();
   // Keep the tile inside the existing board, without changing its layout.
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -145,9 +146,7 @@ function pointerDown(event) {
       return;
     }
     const draggedRect = button.getBoundingClientRect();
-    const boardRect = document
-      .querySelector(".scramble-board")
-      .getBoundingClientRect();
+    const boardRect = board.getBoundingClientRect();
     const buttons = [...$("tiles").children];
     const hit = document
       .elementFromPoint(e.clientX, e.clientY)
@@ -170,7 +169,7 @@ function pointerDown(event) {
     setTimeout(() => {
       suppressClick = false;
     }, 0);
-    if (to !== null && to !== from) swap(from, to, draggedRect);
+    if (to !== null && to !== from) reorderTiles(from, to, draggedRect);
   };
   const cancel = () => cleanup();
   button.addEventListener("pointermove", move);
@@ -179,23 +178,24 @@ function pointerDown(event) {
   button.addEventListener("lostpointercapture", cancel);
 }
 function selectTile(index) {
-  if (suppressClick || state.done || swapping) return;
-  if (state.selected === null) {
-    state.selected = index;
-    render();
-  } else if (state.selected === index) {
-    state.selected = null;
-    render();
-  } else swap(state.selected, index);
+  if (suppressClick || state.done || rearranging) return;
+  if (state.selected !== null && state.selected !== index) {
+    reorderTiles(state.selected, index);
+    return;
+  }
+  state.selected = state.selected === index ? null : index;
+  render();
 }
-async function swap(from, to, draggedRect = null) {
-  if (swapping) return;
-  swapping = true;
+async function reorderTiles(from, to, draggedRect = null) {
+  if (rearranging) return;
+  rearranging = true;
   $("reveal").disabled = true;
   const oldButtons = [...$("tiles").children];
-  const fromRect = draggedRect || oldButtons[from].getBoundingClientRect();
-  const toRect = oldButtons[to].getBoundingClientRect();
-  [state.tiles[from], state.tiles[to]] = [state.tiles[to], state.tiles[from]];
+  const oldRects = oldButtons.map((button) => button.getBoundingClientRect());
+  if (draggedRect) oldRects[from] = draggedRect;
+  const oldIndexes = state.tiles.map((_, index) => index);
+  oldIndexes.splice(to, 0, oldIndexes.splice(from, 1)[0]);
+  state.tiles = oldIndexes.map((index) => state.tiles[index]);
   state.selected = null;
   state.totalMoves++;
   state.actualMoves++;
@@ -221,19 +221,25 @@ async function swap(from, to, draggedRect = null) {
     ).finished;
   };
   try {
-    await Promise.all([
-      animateFrom(buttons[to], fromRect),
-      animateFrom(buttons[from], toRect),
-    ]);
+    await Promise.all(
+      buttons.map((button, index) =>
+        index === oldIndexes[index]
+          ? null
+          : animateFrom(button, oldRects[oldIndexes[index]]),
+      ),
+    );
   } finally {
-    swapping = false;
+    rearranging = false;
     $("reveal").disabled = false;
   }
   if (solved) {
-    word.status = "solved";
-    state.completed++;
-    nextWord();
+    completeWord("solved");
   }
+}
+function completeWord(status) {
+  state.words[state.current].status = status;
+  state.completed++;
+  nextWord();
 }
 function nextWord() {
   state.selected = null;
@@ -248,13 +254,11 @@ function nextWord() {
   render();
 }
 function reveal() {
-  if (state.done || swapping || state.current === null) return;
+  if (state.done || rearranging || state.current === null) return;
   const word = state.words[state.current];
   state.totalMoves += word.graphemes.length;
   state.reveals++;
-  state.completed++;
-  word.status = "revealed";
-  nextWord();
+  completeWord("revealed");
 }
 async function finishGame() {
   state.done = true;
